@@ -13,9 +13,6 @@ defineProps({
     },
 });
 
-const formatRupiah = (amount) =>
-    'Rp' + new Intl.NumberFormat('id-ID').format(amount ?? 0);
-
 const statusStyle = {
     pending: { label: 'Menunggu', cls: 'border-amber-200 bg-amber-50 text-amber-700' },
     paid: { label: 'Dibayar', cls: 'border-sky-200 bg-sky-50 text-sky-700' },
@@ -50,7 +47,7 @@ const statusStyle = {
                         </span>
                     </div>
                     <p class="mt-2 text-2xl font-bold text-gray-900">
-                        {{ formatRupiah(stats.revenue) }}
+                        {{ $formatIdr(stats.revenue) }}
                     </p>
                     <p class="mt-1 text-[11px] text-gray-400">
                         Akumulasi transaksi lunas
@@ -157,7 +154,7 @@ const statusStyle = {
                                         {{ order.customer_name || '-' }}
                                     </td>
                                     <td class="px-5 py-3 font-semibold text-gray-900">
-                                        {{ formatRupiah(order.total) }}
+                                        {{ $formatIdr(order.total) }}
                                     </td>
                                     <td class="px-5 py-3">
                                         <span

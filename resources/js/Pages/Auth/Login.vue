@@ -36,7 +36,7 @@ const handleGoogleLogin = () => {
 
 <template>
     <div
-        class="relative flex min-h-screen items-center justify-center overflow-hidden bg-white px-4 py-10"
+        class="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-white px-4 py-10"
     >
         <Head title="Masuk" />
 
@@ -82,8 +82,8 @@ const handleGoogleLogin = () => {
                         y2="365"
                         gradientUnits="userSpaceOnUse"
                     >
-                        <stop offset="0%" stop-color="#38BDF8" />
-                        <stop offset="100%" stop-color="#0EA5E9" />
+                        <stop offset="0%" stop-color="#3B82F6" />
+                        <stop offset="100%" stop-color="#005CE6" />
                     </linearGradient>
                     <linearGradient
                         id="bagBody"
@@ -93,8 +93,8 @@ const handleGoogleLogin = () => {
                         y2="515"
                         gradientUnits="userSpaceOnUse"
                     >
-                        <stop offset="0%" stop-color="#0EA5E9" />
-                        <stop offset="100%" stop-color="#0284C7" />
+                        <stop offset="0%" stop-color="#005CE6" />
+                        <stop offset="100%" stop-color="#004CC2" />
                     </linearGradient>
                 </defs>
 
@@ -130,7 +130,7 @@ const handleGoogleLogin = () => {
                 <g transform="translate(122 385)">
                     <path
                         d="M32 34C32 16 44 6 58 6C72 6 84 16 84 34"
-                        stroke="#0284C7"
+                        stroke="#004CC2"
                         stroke-width="8"
                         stroke-linecap="round"
                     />
@@ -148,7 +148,7 @@ const handleGoogleLogin = () => {
                         width="60"
                         height="10"
                         rx="5"
-                        fill="#BAE6FD"
+                        fill="#BFDBFE"
                         opacity="0.85"
                     />
                     <rect
@@ -157,7 +157,7 @@ const handleGoogleLogin = () => {
                         width="40"
                         height="8"
                         rx="4"
-                        fill="#BAE6FD"
+                        fill="#BFDBFE"
                         opacity="0.6"
                     />
                     <!-- Sparkles -->
@@ -178,8 +178,8 @@ const handleGoogleLogin = () => {
                 <!-- Right Mini Storefront -->
                 <g transform="translate(684 326)">
                     <rect x="16" y="42" width="108" height="74" rx="8" fill="#FFFFFF" />
-                    <rect x="32" y="64" width="32" height="52" rx="4" fill="#BAE6FD" />
-                    <rect x="74" y="64" width="36" height="28" rx="4" fill="#BAE6FD" />
+                    <rect x="32" y="64" width="32" height="52" rx="4" fill="#BFDBFE" />
+                    <rect x="74" y="64" width="36" height="28" rx="4" fill="#BFDBFE" />
                     <!-- Awning -->
                     <path
                         d="M8 44L22 14H118L132 44H8Z"
@@ -196,7 +196,7 @@ const handleGoogleLogin = () => {
                 <g transform="translate(755 180)">
                     <path
                         d="M20 0C36 0 46 11 46 24H-6C-6 11 4 0 20 0Z"
-                        fill="#38BDF8"
+                        fill="#3B82F6"
                     />
                     <path d="M4 24L12 40M36 24L28 40" stroke="#94A3B8" stroke-width="1.5" />
                     <rect x="8" y="38" width="24" height="20" rx="4" fill="#F59E0B" />
@@ -206,13 +206,22 @@ const handleGoogleLogin = () => {
                 <!-- Soft Floating Accent Pill (Top Left) -->
                 <path
                     d="M114 252C116 208 134 176 160 156"
-                    stroke="#BAE6FD"
+                    stroke="#BFDBFE"
                     stroke-width="10"
                     stroke-linecap="round"
                     opacity="0.7"
                 />
             </svg>
         </div>
+
+        <!-- Brand Logo (Above Form Card) -->
+        <Link href="/" class="relative z-10 mb-2">
+            <img
+                src="/images/logo_withbackground.jpeg"
+                alt="kyroShop"
+                class="h-36 w-auto object-contain sm:h-40"
+            />
+        </Link>
 
         <!-- Login Card -->
         <div
@@ -225,7 +234,7 @@ const handleGoogleLogin = () => {
                 </h1>
                 <Link
                     :href="route('register')"
-                    class="text-sm font-semibold text-[#0EA5E9]"
+                    class="text-sm font-semibold text-[#005CE6]"
                 >
                     Daftar
                 </Link>
@@ -233,7 +242,7 @@ const handleGoogleLogin = () => {
 
             <div
                 v-if="status"
-                class="mb-4 rounded-lg bg-sky-50 px-3 py-2 text-sm font-medium text-[#0EA5E9]"
+                class="mb-4 rounded-lg bg-blue-50 px-3 py-2 text-sm font-medium text-[#005CE6]"
             >
                 {{ status }}
             </div>
@@ -255,7 +264,7 @@ const handleGoogleLogin = () => {
                         autofocus
                         autocomplete="username"
                         placeholder="Email atau Nomor Telepon"
-                        class="mt-1.5 block w-full rounded-lg border border-gray-300 px-3.5 py-2.5 text-sm text-gray-800 placeholder-gray-400 focus:border-[#0EA5E9] focus:outline-none focus:ring-1 focus:ring-[#0EA5E9]"
+                        class="mt-1.5 block w-full rounded-lg border border-gray-300 px-3.5 py-2.5 text-sm text-gray-800 placeholder-gray-400 focus:border-[#005CE6] focus:outline-none focus:ring-1 focus:ring-[#005CE6]"
                     />
                     <InputError class="mt-1.5" :message="form.errors.login" />
                 </div>
@@ -276,7 +285,7 @@ const handleGoogleLogin = () => {
                             required
                             autocomplete="current-password"
                             placeholder="Kata Sandi"
-                            class="block w-full rounded-lg border border-gray-300 py-2.5 pl-3.5 pr-10 text-sm text-gray-800 placeholder-gray-400 focus:border-[#0EA5E9] focus:outline-none focus:ring-1 focus:ring-[#0EA5E9]"
+                            class="block w-full rounded-lg border border-gray-300 py-2.5 pl-3.5 pr-10 text-sm text-gray-800 placeholder-gray-400 focus:border-[#005CE6] focus:outline-none focus:ring-1 focus:ring-[#005CE6]"
                         />
                         <button
                             type="button"
@@ -337,7 +346,7 @@ const handleGoogleLogin = () => {
                         <Checkbox
                             name="remember"
                             v-model:checked="form.remember"
-                            class="text-[#0EA5E9] focus:ring-[#0EA5E9]"
+                            class="text-[#005CE6] focus:ring-[#005CE6]"
                         />
                         <span class="ms-2 text-xs text-gray-500">
                             Ingat saya
@@ -347,7 +356,7 @@ const handleGoogleLogin = () => {
                     <Link
                         v-if="canResetPassword"
                         :href="route('password.request')"
-                        class="text-xs font-semibold text-[#0EA5E9]"
+                        class="text-xs font-semibold text-[#005CE6]"
                     >
                         Lupa kata sandi?
                     </Link>
@@ -357,7 +366,7 @@ const handleGoogleLogin = () => {
                 <button
                     type="submit"
                     :disabled="form.processing"
-                    class="mt-2 flex w-full items-center justify-center rounded-lg bg-[#0EA5E9] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#0284C7] focus:outline-none focus:ring-2 focus:ring-[#0EA5E9] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+                    class="mt-2 flex w-full items-center justify-center rounded-lg bg-[#005CE6] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#004CC2] focus:outline-none focus:ring-2 focus:ring-[#005CE6] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                     Masuk
                 </button>

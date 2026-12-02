@@ -151,6 +151,7 @@ const deleteCategory = (id) => {
                         <input
                             id="name"
                             v-model="form.name"
+                            
                             type="text"
                             required
                             maxlength="100"

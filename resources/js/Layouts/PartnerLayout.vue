@@ -21,17 +21,18 @@ const sidebarGroups = [
         header: 'MasterData',
         children: [
             { key: 'categories', label: 'Categories', routeName: 'partner.categories.index' },
-            { key: 'product', label: 'Product', routeName: null },
-            { key: 'shipping', label: 'Shipping', routeName: null },
+            { key: 'product', label: 'Product', routeName: 'partner.products.index' },
+            { key: 'shipping', label: 'Shipping', routeName: 'partner.shipping.index' },
             { key: 'payment-methods', label: 'PaymentMethods', routeName: null },
-            { key: 'location', label: 'Location', routeName: null },
+            { key: 'location', label: 'Location', routeName: 'partner.locations.index' },
         ],
     },
     {
         header: 'SupportData',
         children: [
-            { key: 'voucher', label: 'Voucher', routeName: null },
-            { key: 'add-stock', label: 'Add Stock', routeName: null },
+            { key: 'voucher', label: 'Voucher', routeName: 'partner.vouchers.index' },
+            { key: 'product-vouchers', label: 'Product Voucher', routeName: 'partner.product-vouchers.index' },
+            { key: 'add-stock', label: 'Add Stock', routeName: 'partner.add-stock.index' },
         ],
     },
     {

@@ -169,8 +169,8 @@ const handleGoogleRegister = () => {
                         y2="480"
                         gradientUnits="userSpaceOnUse"
                     >
-                        <stop offset="0%" stop-color="#38BDF8" />
-                        <stop offset="100%" stop-color="#0EA5E9" />
+                        <stop offset="0%" stop-color="#3B82F6" />
+                        <stop offset="100%" stop-color="#005CE6" />
                     </linearGradient>
                     <linearGradient
                         id="regBagBody"
@@ -180,8 +180,8 @@ const handleGoogleRegister = () => {
                         y2="615"
                         gradientUnits="userSpaceOnUse"
                     >
-                        <stop offset="0%" stop-color="#0EA5E9" />
-                        <stop offset="100%" stop-color="#0284C7" />
+                        <stop offset="0%" stop-color="#005CE6" />
+                        <stop offset="100%" stop-color="#004CC2" />
                     </linearGradient>
                 </defs>
 
@@ -217,7 +217,7 @@ const handleGoogleRegister = () => {
                 <g transform="translate(82 485)">
                     <path
                         d="M32 34C32 16 44 6 58 6C72 6 84 16 84 34"
-                        stroke="#0284C7"
+                        stroke="#004CC2"
                         stroke-width="8"
                         stroke-linecap="round"
                     />
@@ -235,7 +235,7 @@ const handleGoogleRegister = () => {
                         width="60"
                         height="10"
                         rx="5"
-                        fill="#BAE6FD"
+                        fill="#BFDBFE"
                         opacity="0.85"
                     />
                     <rect
@@ -244,7 +244,7 @@ const handleGoogleRegister = () => {
                         width="40"
                         height="8"
                         rx="4"
-                        fill="#BAE6FD"
+                        fill="#BFDBFE"
                         opacity="0.6"
                     />
                     <path
@@ -256,8 +256,8 @@ const handleGoogleRegister = () => {
 
                 <g transform="translate(865 440)">
                     <rect x="16" y="42" width="108" height="74" rx="8" fill="#FFFFFF" />
-                    <rect x="32" y="64" width="32" height="52" rx="4" fill="#BAE6FD" />
-                    <rect x="74" y="64" width="36" height="28" rx="4" fill="#BAE6FD" />
+                    <rect x="32" y="64" width="32" height="52" rx="4" fill="#BFDBFE" />
+                    <rect x="74" y="64" width="36" height="28" rx="4" fill="#BFDBFE" />
                     <path
                         d="M8 44L22 14H118L132 44H8Z"
                         fill="url(#regStoreRoof)"
@@ -272,7 +272,7 @@ const handleGoogleRegister = () => {
                 <g transform="translate(930 225)">
                     <path
                         d="M20 0C36 0 46 11 46 24H-6C-6 11 4 0 20 0Z"
-                        fill="#38BDF8"
+                        fill="#3B82F6"
                     />
                     <path
                         d="M4 24L12 40M36 24L28 40"
@@ -296,7 +296,7 @@ const handleGoogleRegister = () => {
                 </h1>
                 <Link
                     :href="route('login')"
-                    class="text-sm font-semibold text-[#0EA5E9]"
+                    class="text-sm font-semibold text-[#005CE6]"
                 >
                     Masuk
                 </Link>
@@ -313,7 +313,7 @@ const handleGoogleRegister = () => {
                         autofocus
                         autocomplete="username"
                         placeholder="Nomor Hp atau Email"
-                        class="mt-1.5 block w-full rounded-lg border border-gray-300 px-3.5 py-2.5 text-sm text-gray-800 placeholder-gray-400 focus:border-[#0EA5E9] focus:outline-none focus:ring-1 focus:ring-[#0EA5E9]"
+                        class="mt-1.5 block w-full rounded-lg border border-gray-300 px-3.5 py-2.5 text-sm text-gray-800 placeholder-gray-400 focus:border-[#005CE6] focus:outline-none focus:ring-1 focus:ring-[#005CE6]"
                     />
                     <p class="mt-1.5 text-xs text-gray-400">
                         Masukkan salah satu untuk melanjutkan ke detail pendaftaran.
@@ -323,7 +323,7 @@ const handleGoogleRegister = () => {
 
                 <button
                     type="submit"
-                    class="mt-2 flex w-full items-center justify-center rounded-lg bg-[#0EA5E9] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#0284C7] focus:outline-none focus:ring-2 focus:ring-[#0EA5E9] focus:ring-offset-2"
+                    class="mt-2 flex w-full items-center justify-center rounded-lg bg-[#005CE6] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#004CC2] focus:outline-none focus:ring-2 focus:ring-[#005CE6] focus:ring-offset-2"
                 >
                     Daftar
                 </button>
@@ -421,7 +421,7 @@ const handleGoogleRegister = () => {
                 </div>
                 <Link
                     :href="route('login')"
-                    class="shrink-0 text-sm font-semibold text-[#0EA5E9]"
+                    class="shrink-0 text-sm font-semibold text-[#005CE6]"
                 >
                     Masuk
                 </Link>
@@ -432,7 +432,7 @@ const handleGoogleRegister = () => {
                 <section class="space-y-4">
                     <div class="flex items-center gap-2.5">
                         <span
-                            class="flex h-6 w-6 items-center justify-center rounded-full bg-[#0EA5E9] text-xs font-bold text-white"
+                            class="flex h-6 w-6 items-center justify-center rounded-full bg-[#005CE6] text-xs font-bold text-white"
                         >
                             1
                         </span>
@@ -457,7 +457,7 @@ const handleGoogleRegister = () => {
                                 autofocus
                                 autocomplete="name"
                                 placeholder="Masukkan username atau nama lengkap"
-                                class="mt-1.5 block w-full rounded-lg border border-gray-300 px-3.5 py-2.5 text-sm text-gray-800 placeholder-gray-400 focus:border-[#0EA5E9] focus:outline-none focus:ring-1 focus:ring-[#0EA5E9]"
+                                class="mt-1.5 block w-full rounded-lg border border-gray-300 px-3.5 py-2.5 text-sm text-gray-800 placeholder-gray-400 focus:border-[#005CE6] focus:outline-none focus:ring-1 focus:ring-[#005CE6]"
                             />
                             <InputError class="mt-1.5" :message="form.errors.name" />
                         </div>
@@ -474,7 +474,7 @@ const handleGoogleRegister = () => {
                                     v-if="startedWith === 'email'"
                                     type="button"
                                     @click="backToInitial"
-                                    class="text-xs font-semibold text-[#0EA5E9]"
+                                    class="text-xs font-semibold text-[#005CE6]"
                                 >
                                     Ubah
                                 </button>
@@ -489,10 +489,10 @@ const handleGoogleRegister = () => {
                                 "
                                 autocomplete="email"
                                 placeholder="nama@email.com"
-                                class="mt-1.5 block w-full rounded-lg border border-gray-300 px-3.5 py-2.5 text-sm text-gray-800 placeholder-gray-400 focus:border-[#0EA5E9] focus:outline-none focus:ring-1 focus:ring-[#0EA5E9]"
+                                class="mt-1.5 block w-full rounded-lg border border-gray-300 px-3.5 py-2.5 text-sm text-gray-800 placeholder-gray-400 focus:border-[#005CE6] focus:outline-none focus:ring-1 focus:ring-[#005CE6]"
                                 :class="
                                     startedWith === 'email' && !form.errors.email
-                                        ? 'bg-sky-50/60 font-medium text-gray-700'
+                                        ? 'bg-blue-50/60 font-medium text-gray-700'
                                         : 'bg-white'
                                 "
                             />
@@ -511,7 +511,7 @@ const handleGoogleRegister = () => {
                                     v-if="startedWith === 'phone'"
                                     type="button"
                                     @click="backToInitial"
-                                    class="text-xs font-semibold text-[#0EA5E9]"
+                                    class="text-xs font-semibold text-[#005CE6]"
                                 >
                                     Ubah
                                 </button>
@@ -526,10 +526,10 @@ const handleGoogleRegister = () => {
                                 "
                                 autocomplete="tel"
                                 placeholder="081234567890"
-                                class="mt-1.5 block w-full rounded-lg border border-gray-300 px-3.5 py-2.5 text-sm text-gray-800 placeholder-gray-400 focus:border-[#0EA5E9] focus:outline-none focus:ring-1 focus:ring-[#0EA5E9]"
+                                class="mt-1.5 block w-full rounded-lg border border-gray-300 px-3.5 py-2.5 text-sm text-gray-800 placeholder-gray-400 focus:border-[#005CE6] focus:outline-none focus:ring-1 focus:ring-[#005CE6]"
                                 :class="
                                     startedWith === 'phone' && !form.errors.phone
-                                        ? 'bg-sky-50/60 font-medium text-gray-700'
+                                        ? 'bg-blue-50/60 font-medium text-gray-700'
                                         : 'bg-white'
                                 "
                             />
@@ -551,7 +551,7 @@ const handleGoogleRegister = () => {
                                     required
                                     autocomplete="new-password"
                                     placeholder="Minimal 8 karakter"
-                                    class="block w-full rounded-lg border border-gray-300 py-2.5 pl-3.5 pr-10 text-sm text-gray-800 placeholder-gray-400 focus:border-[#0EA5E9] focus:outline-none focus:ring-1 focus:ring-[#0EA5E9]"
+                                    class="block w-full rounded-lg border border-gray-300 py-2.5 pl-3.5 pr-10 text-sm text-gray-800 placeholder-gray-400 focus:border-[#005CE6] focus:outline-none focus:ring-1 focus:ring-[#005CE6]"
                                 />
                                 <button
                                     type="button"
@@ -626,7 +626,7 @@ const handleGoogleRegister = () => {
                                     required
                                     autocomplete="new-password"
                                     placeholder="Ulangi kata sandi"
-                                    class="block w-full rounded-lg border border-gray-300 py-2.5 pl-3.5 pr-10 text-sm text-gray-800 placeholder-gray-400 focus:border-[#0EA5E9] focus:outline-none focus:ring-1 focus:ring-[#0EA5E9]"
+                                    class="block w-full rounded-lg border border-gray-300 py-2.5 pl-3.5 pr-10 text-sm text-gray-800 placeholder-gray-400 focus:border-[#005CE6] focus:outline-none focus:ring-1 focus:ring-[#005CE6]"
                                 />
                                 <button
                                     type="button"
@@ -696,7 +696,7 @@ const handleGoogleRegister = () => {
                     >
                         <div class="flex items-center gap-2.5">
                             <span
-                                class="flex h-6 w-6 items-center justify-center rounded-full bg-[#0EA5E9] text-xs font-bold text-white"
+                                class="flex h-6 w-6 items-center justify-center rounded-full bg-[#005CE6] text-xs font-bold text-white"
                             >
                                 2
                             </span>
@@ -709,7 +709,7 @@ const handleGoogleRegister = () => {
                             <Checkbox
                                 name="same_as_account"
                                 v-model:checked="sameAsAccount"
-                                class="text-[#0EA5E9] focus:ring-[#0EA5E9]"
+                                class="text-[#005CE6] focus:ring-[#005CE6]"
                             />
                             <span class="text-xs text-gray-600">
                                 Samakan penerima dengan data akun
@@ -733,7 +733,7 @@ const handleGoogleRegister = () => {
                                 maxlength="100"
                                 required
                                 placeholder="Nama penerima paket"
-                                class="mt-1.5 block w-full rounded-lg border border-gray-300 px-3.5 py-2.5 text-sm text-gray-800 placeholder-gray-400 focus:border-[#0EA5E9] focus:outline-none focus:ring-1 focus:ring-[#0EA5E9]"
+                                class="mt-1.5 block w-full rounded-lg border border-gray-300 px-3.5 py-2.5 text-sm text-gray-800 placeholder-gray-400 focus:border-[#005CE6] focus:outline-none focus:ring-1 focus:ring-[#005CE6]"
                                 :class="
                                     sameAsAccount
                                         ? 'bg-gray-100 text-gray-500'
@@ -761,7 +761,7 @@ const handleGoogleRegister = () => {
                                 maxlength="20"
                                 required
                                 placeholder="081234567890"
-                                class="mt-1.5 block w-full rounded-lg border border-gray-300 px-3.5 py-2.5 text-sm text-gray-800 placeholder-gray-400 focus:border-[#0EA5E9] focus:outline-none focus:ring-1 focus:ring-[#0EA5E9]"
+                                class="mt-1.5 block w-full rounded-lg border border-gray-300 px-3.5 py-2.5 text-sm text-gray-800 placeholder-gray-400 focus:border-[#005CE6] focus:outline-none focus:ring-1 focus:ring-[#005CE6]"
                                 :class="
                                     sameAsAccount
                                         ? 'bg-gray-100 text-gray-500'
@@ -785,7 +785,7 @@ const handleGoogleRegister = () => {
                                 id="province"
                                 v-model="selectedProvince"
                                 required
-                                class="mt-1.5 block w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-800 focus:border-[#0EA5E9] focus:outline-none focus:ring-1 focus:ring-[#0EA5E9]"
+                                class="mt-1.5 block w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-800 focus:border-[#005CE6] focus:outline-none focus:ring-1 focus:ring-[#005CE6]"
                             >
                                 <option value="" disabled>Pilih Provinsi</option>
                                 <option
@@ -810,7 +810,7 @@ const handleGoogleRegister = () => {
                                 v-model="form.location_id"
                                 :disabled="!selectedProvince"
                                 required
-                                class="mt-1.5 block w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-800 focus:border-[#0EA5E9] focus:outline-none focus:ring-1 focus:ring-[#0EA5E9] disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400"
+                                class="mt-1.5 block w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-800 focus:border-[#005CE6] focus:outline-none focus:ring-1 focus:ring-[#005CE6] disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400"
                             >
                                 <option value="" disabled>
                                     {{
@@ -846,7 +846,7 @@ const handleGoogleRegister = () => {
                                 rows="3"
                                 required
                                 placeholder="Nama jalan, nomor rumah, RT/RW, kelurahan, kecamatan, atau patokan"
-                                class="mt-1.5 block w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-800 placeholder-gray-400 focus:border-[#0EA5E9] focus:outline-none focus:ring-1 focus:ring-[#0EA5E9]"
+                                class="mt-1.5 block w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-800 placeholder-gray-400 focus:border-[#005CE6] focus:outline-none focus:ring-1 focus:ring-[#005CE6]"
                             />
                             <InputError
                                 class="mt-1.5"
@@ -868,7 +868,7 @@ const handleGoogleRegister = () => {
                                 maxlength="10"
                                 autocomplete="postal-code"
                                 placeholder="Contoh: 12345"
-                                class="mt-1.5 block w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-800 placeholder-gray-400 focus:border-[#0EA5E9] focus:outline-none focus:ring-1 focus:ring-[#0EA5E9]"
+                                class="mt-1.5 block w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-800 placeholder-gray-400 focus:border-[#005CE6] focus:outline-none focus:ring-1 focus:ring-[#005CE6]"
                             />
                             <InputError
                                 class="mt-1.5"
@@ -882,7 +882,7 @@ const handleGoogleRegister = () => {
                 <button
                     type="submit"
                     :disabled="form.processing"
-                    class="flex w-full items-center justify-center rounded-lg bg-[#0EA5E9] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#0284C7] focus:outline-none focus:ring-2 focus:ring-[#0EA5E9] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+                    class="flex w-full items-center justify-center rounded-lg bg-[#005CE6] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#004CC2] focus:outline-none focus:ring-2 focus:ring-[#005CE6] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                     Selesai &amp; Daftar
                 </button>

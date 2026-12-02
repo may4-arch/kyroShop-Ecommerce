@@ -1,0 +1,45 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+#[Fillable(['category_id', 'name', 'description', 'price', 'sales_price', 'stock', 'image'])]
+class Product extends Model
+{
+    /**
+     * The table associated with the model.
+     *
+     * @var string
+     */
+    protected $table = 'products';
+
+    public $timestamps = false;
+
+    /**
+     * Get the category that owns the product.
+     *
+     * @return BelongsTo<CategoriesProduct, $this>
+     */
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(CategoriesProduct::class, 'category_id');
+    }
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'category_id' => 'integer',
+            'price' => 'decimal:2',
+            'sales_price' => 'decimal:2',
+            'stock' => 'integer',
+        ];
+    }
+}

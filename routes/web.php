@@ -1,19 +1,38 @@
 <?php
 
+use App\Http\Controllers\Admin\AddStockController;
 use App\Http\Controllers\Admin\CategoriesProductController;
 use App\Http\Controllers\Admin\DashboardPartnerController;
+use App\Http\Controllers\Admin\LocationController;
 use App\Http\Controllers\Admin\PartnerAuthController;
+use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\ProductVoucherController;
+use App\Http\Controllers\Admin\ShippingMethodController;
+use App\Http\Controllers\Admin\VoucherController;
 use App\Http\Controllers\ProfileController;
-use Illuminate\Foundation\Application;
+use App\Models\CategoriesProduct;
+use App\Models\Product;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
 use Inertia\Inertia;
 
 Route::get('/', function () {
+    $categories = Schema::hasTable('categories')
+        ? CategoriesProduct::query()->orderBy('name')->get(['id', 'name'])
+        : collect();
+
+    $products = Schema::hasTable('products')
+        ? Product::query()
+            ->with('category:id,name')
+            ->orderByDesc('id')
+            ->get(['id', 'category_id', 'name', 'price', 'sales_price', 'stock'])
+        : collect();
+
     return Inertia::render('Welcome', [
         'canLogin' => Route::has('login'),
         'canRegister' => Route::has('register'),
-        'laravelVersion' => Application::VERSION,
-        'phpVersion' => PHP_VERSION,
+        'categories' => $categories,
+        'products' => $products,
     ]);
 });
 
@@ -42,6 +61,33 @@ Route::middleware('admin')->group(function () {
         ->only(['index', 'store', 'edit', 'update', 'destroy'])
         ->parameters(['categories' => 'category'])
         ->names('partner.categories');
+
+    Route::resource('admin/products', ProductController::class)
+        ->except(['show'])
+        ->names('partner.products');
+
+    Route::resource('admin/shipping', ShippingMethodController::class)
+        ->only(['index', 'store', 'edit', 'update', 'destroy'])
+        ->parameters(['shipping' => 'shipping'])
+        ->names('partner.shipping');
+
+    Route::resource('admin/locations', LocationController::class)
+        ->except(['show'])
+        ->names('partner.locations');
+
+    Route::resource('admin/vouchers', VoucherController::class)
+        ->except(['show'])
+        ->names('partner.vouchers');
+
+    Route::resource('admin/add-stock', AddStockController::class)
+        ->only(['index', 'create', 'store', 'edit', 'update'])
+        ->parameters(['add-stock' => 'add_stock'])
+        ->names('partner.add-stock');
+
+    Route::resource('admin/product-vouchers', ProductVoucherController::class)
+        ->except(['show'])
+        ->parameters(['product-vouchers' => 'product_voucher'])
+        ->names('partner.product-vouchers');
 });
 
 require __DIR__.'/auth.php';

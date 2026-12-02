@@ -28,7 +28,7 @@ const submit = () => {
                 </h1>
                 <Link
                     :href="route('login')"
-                    class="text-sm font-semibold text-[#0EA5E9]"
+                    class="text-sm font-semibold text-[#005CE6]"
                 >
                     Masuk
                 </Link>
@@ -41,7 +41,7 @@ const submit = () => {
 
             <div
                 v-if="status"
-                class="mb-4 rounded-lg bg-sky-50 px-3.5 py-2.5 text-sm font-medium text-[#0EA5E9]"
+                class="mb-4 rounded-lg bg-blue-50 px-3.5 py-2.5 text-sm font-medium text-[#005CE6]"
             >
                 {{ status }}
             </div>
@@ -62,7 +62,7 @@ const submit = () => {
                         autofocus
                         autocomplete="username"
                         placeholder="nama@email.com"
-                        class="mt-1.5 block w-full rounded-lg border border-gray-300 px-3.5 py-2.5 text-sm text-gray-800 placeholder-gray-400 focus:border-[#0EA5E9] focus:outline-none focus:ring-1 focus:ring-[#0EA5E9]"
+                        class="mt-1.5 block w-full rounded-lg border border-gray-300 px-3.5 py-2.5 text-sm text-gray-800 placeholder-gray-400 focus:border-[#005CE6] focus:outline-none focus:ring-1 focus:ring-[#005CE6]"
                     />
                     <InputError class="mt-1.5" :message="form.errors.email" />
                 </div>
@@ -70,7 +70,7 @@ const submit = () => {
                 <button
                     type="submit"
                     :disabled="form.processing"
-                    class="mt-2 flex w-full items-center justify-center rounded-lg bg-[#0EA5E9] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#0284C7] focus:outline-none focus:ring-2 focus:ring-[#0EA5E9] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+                    class="mt-2 flex w-full items-center justify-center rounded-lg bg-[#005CE6] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#004CC2] focus:outline-none focus:ring-2 focus:ring-[#005CE6] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                     Kirim Tautan Reset Kata Sandi
                 </button>
