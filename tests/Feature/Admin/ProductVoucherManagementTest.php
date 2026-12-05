@@ -144,4 +144,56 @@ class ProductVoucherManagementTest extends TestCase
             ->get(route('partner.product-vouchers.index'))
             ->assertForbidden();
     }
+
+    public function test_welcome_page_includes_product_and_product_voucher_pricing(): void
+    {
+        $category = CategoriesProduct::create(['name' => 'Lampu']);
+        $product = Product::create([
+            'category_id' => $category->id,
+            'name' => 'Lampu ECOVA',
+            'price' => 23000,
+            'sales_price' => 30000,
+            'stock' => 70,
+        ]);
+
+        $voucher = Voucher::create([
+            'code' => 'HEMAT01',
+            'type' => 'percent',
+            'value' => 20,
+            'min_order' => 10000,
+            'quota' => 30,
+            'start_date' => '2026-12-01',
+            'end_date' => '2026-12-31',
+        ]);
+
+        ProductVoucher::create([
+            'id_product' => $product->id,
+            'id_voucher' => $voucher->id,
+            'qty_min' => 2,
+            'qty_max' => 2,
+            'total_price' => 24000,
+        ]);
+
+        $response = $this->get('/');
+
+        $response->assertOk();
+        $response->assertInertia(fn ($page) => $page
+            ->component('Welcome')
+            ->has('products', 1)
+            ->where('products.0.name', 'Lampu ECOVA')
+            ->where('products.0.sales_price', '30000.00')
+            ->where('products.0.product_vouchers.0.total_price', '24000.00')
+            ->where('products.0.product_vouchers.0.voucher.code', 'HEMAT01')
+        );
+
+        $detailResponse = $this->get(route('products.show', $product));
+
+        $detailResponse->assertOk();
+        $detailResponse->assertInertia(fn ($page) => $page
+            ->component('ProductDetail')
+            ->where('product.id', $product->id)
+            ->where('product.name', 'Lampu ECOVA')
+            ->where('product.product_vouchers.0.total_price', '24000.00')
+        );
+    }
 }

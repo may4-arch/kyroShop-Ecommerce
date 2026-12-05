@@ -1,4 +1,5 @@
 <script setup>
+import { formatIdr } from '@/utils/currency';
 import { Head, Link } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 
@@ -19,10 +20,14 @@ const props = defineProps({
         type: Array,
         default: () => [],
     },
+    initialSearch: {
+        type: String,
+        default: '',
+    },
 });
 
 const selectedCategoryId = ref('all');
-const searchQuery = ref('');
+const searchQuery = ref(props.initialSearch ?? '');
 
 const filteredProducts = computed(() => {
     const query = searchQuery.value.trim().toLowerCase();
@@ -41,6 +46,46 @@ const filteredProducts = computed(() => {
         return matchesCategory && matchesQuery;
     });
 });
+
+const getActiveVoucher = (product) => {
+    const list = product.product_vouchers ?? [];
+    if (!list.length) {
+        return null;
+    }
+
+    return [...list].sort(
+        (a, b) => Number(a.total_price) - Number(b.total_price),
+    )[0];
+};
+
+const getDiscountBadge = (product, promo) => {
+    if (!promo) {
+        return '';
+    }
+
+    if (promo.voucher?.type === 'percent') {
+        return `${Number(promo.voucher.value)}%`;
+    }
+
+    const salesPrice = Number(product.sales_price ?? 0);
+    const totalPrice = Number(promo.total_price ?? 0);
+    if (salesPrice > 0 && totalPrice < salesPrice) {
+        const pct = Math.round(((salesPrice - totalPrice) / salesPrice) * 100);
+        return pct > 0 ? `${pct}%` : 'PROMO';
+    }
+
+    return 'PROMO';
+};
+
+const getQtyLabel = (promo) => {
+    if (!promo) {
+        return '';
+    }
+
+    return promo.qty_min === promo.qty_max
+        ? `Beli ${promo.qty_min}`
+        : `Beli ${promo.qty_min}-${promo.qty_max}`;
+};
 </script>
 
 <template>
@@ -91,10 +136,10 @@ const filteredProducts = computed(() => {
                     <div v-if="canLogin" class="flex shrink-0 items-center gap-2.5">
                         <Link
                             v-if="$page.props.auth?.user"
-                            :href="route('dashboard')"
+                            :href="route('beranda')"
                             class="rounded-lg bg-[#005CE6] px-4 py-2 text-sm font-bold text-white hover:bg-[#004CC2]"
                         >
-                            Dashboard
+                            Beranda
                         </Link>
 
                         <template v-else>
@@ -142,7 +187,7 @@ const filteredProducts = computed(() => {
 
         <!-- Main Content -->
         <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6">
-            <!-- Category Tabs (Dari Table categories) -->
+            <!-- Category Tabs -->
             <nav
                 aria-label="Kategori Produk Listrik"
                 class="mb-6 flex items-center gap-6 overflow-x-auto border-b border-gray-100 pb-2"
@@ -175,47 +220,143 @@ const filteredProducts = computed(() => {
                 </button>
             </nav>
 
-            <!-- Product Grid (Dari Table products, Tanpa Image) -->
+            <!-- Product Grid -->
             <div
                 v-if="filteredProducts.length > 0"
                 class="grid grid-cols-2 gap-3.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6"
             >
-                <article
+                <Link
                     v-for="product in filteredProducts"
                     :key="product.id"
-                    class="flex flex-col overflow-hidden rounded-xl border border-gray-200 bg-white"
+                    :href="route('products.show', product.id)"
+                    class="flex flex-col overflow-hidden rounded-xl border border-gray-200 bg-white hover:border-[#005CE6]"
                 >
-                    <!-- Placeholder Box (Tanpa Image) -->
+                    <!-- Product Media / Placeholder + Discount Badge -->
                     <div
-                        class="relative flex aspect-square flex-col items-center justify-center bg-gray-100 p-4 text-center"
+                        class="relative flex aspect-square flex-col items-center justify-center overflow-hidden bg-gray-100 text-center"
                     >
+                        <img
+                            v-if="product.image"
+                            :src="`/storage/${product.image}`"
+                            :alt="product.name"
+                            class="h-full w-full object-cover"
+                        />
                         <span
+                            v-else
                             class="rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-gray-500"
                         >
                             {{ product.category?.name ?? 'Produk' }}
+                        </span>
+
+                        <!-- Top-Left Discount Badge -->
+                        <span
+                            v-if="getActiveVoucher(product)"
+                            class="absolute left-2 top-2 rounded-md bg-rose-600 px-2 py-0.5 text-[11px] font-bold text-white"
+                        >
+                            -{{
+                                getDiscountBadge(
+                                    product,
+                                    getActiveVoucher(product),
+                                )
+                            }}
+                        </span>
+
+                        <!-- Out of Stock Overlay Badge -->
+                        <span
+                            v-if="product.stock <= 0"
+                            class="absolute bottom-2 right-2 rounded bg-gray-900/80 px-2 py-0.5 text-[10px] font-semibold text-white"
+                        >
+                            Stok Habis
                         </span>
                     </div>
 
                     <!-- Product Details -->
                     <div class="flex flex-1 flex-col p-3">
-                        <h2 class="line-clamp-2 text-xs leading-snug text-gray-800">
+                        <span class="text-[10px] font-medium text-gray-400">
+                            {{ product.category?.name ?? 'Produk' }}
+                        </span>
+
+                        <h2
+                            class="mt-0.5 line-clamp-2 text-xs font-medium leading-snug text-gray-800"
+                        >
                             {{ product.name }}
                         </h2>
 
-                        <p class="mt-2 text-sm font-bold text-rose-600">
-                            {{ $formatIdr(product.sales_price) }}
-                        </p>
+                        <!-- Price Section: Discounted vs Normal -->
+                        <div class="mt-2">
+                            <template v-if="getActiveVoucher(product)">
+                                <!-- Harga Diskon (Merah) -->
+                                <p class="text-sm font-bold text-rose-600">
+                                    {{
+                                        formatIdr(
+                                            getActiveVoucher(product)
+                                                .total_price,
+                                        )
+                                    }}
+                                </p>
 
+                                <!-- Harga Normal Dicoret + Persentase -->
+                                <div class="mt-0.5 flex items-center gap-1.5">
+                                    <span
+                                        class="rounded bg-rose-50 px-1 py-0.5 text-[10px] font-bold text-rose-600"
+                                    >
+                                        {{
+                                            getDiscountBadge(
+                                                product,
+                                                getActiveVoucher(product),
+                                            )
+                                        }}
+                                    </span>
+                                    <span
+                                        class="truncate text-[11px] text-gray-400 line-through"
+                                    >
+                                        {{ formatIdr(product.sales_price) }}
+                                    </span>
+                                </div>
+
+                                <!-- Info Voucher & Qty -->
+                                <p
+                                    v-if="getActiveVoucher(product).voucher"
+                                    class="mt-1 truncate text-[10px] font-medium text-orange-600"
+                                >
+                                    {{ getActiveVoucher(product).voucher.code }}
+                                    ·
+                                    {{ getQtyLabel(getActiveVoucher(product)) }}
+                                </p>
+                            </template>
+
+                            <template v-else>
+                                <p class="text-sm font-bold text-gray-900">
+                                    {{ formatIdr(product.sales_price) }}
+                                </p>
+                            </template>
+                        </div>
+
+                        <!-- Star Product, Sold & Stock -->
                         <div
-                            class="mt-auto flex items-center gap-1 pt-2 text-[11px] text-gray-500"
+                            class="mt-auto space-y-1 border-t border-gray-100 pt-2.5 text-[11px] text-gray-500"
                         >
-                            <span class="text-amber-400">★</span>
-                            <span>0</span>
-                            <span>·</span>
-                            <span class="truncate">0 terjual</span>
+                            <div class="flex items-center gap-1">
+                                <div
+                                    class="flex items-center text-[11px] leading-none text-amber-400"
+                                    aria-label="Rating 0 dari 5"
+                                >
+                                    <span>★</span>
+                                </div>
+                                <span class="font-medium text-gray-700">0.0</span>
+                                <span>·</span>
+                                <span class="truncate">0 terjual</span>
+                            </div>
+
+                            <p class="text-[10px] text-gray-400">
+                                Stok:
+                                <span class="font-semibold text-gray-600">
+                                    {{ product.stock }}
+                                </span>
+                            </p>
                         </div>
                     </div>
-                </article>
+                </Link>
             </div>
 
             <!-- Empty State -->

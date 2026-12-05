@@ -27,7 +27,7 @@ class AuthenticationTest extends TestCase
         ]);
 
         $this->assertAuthenticated();
-        $response->assertRedirect(route('dashboard', absolute: false));
+        $response->assertRedirect(route('beranda', absolute: false));
     }
 
     public function test_users_can_authenticate_using_phone_number(): void
@@ -42,7 +42,7 @@ class AuthenticationTest extends TestCase
         ]);
 
         $this->assertAuthenticatedAs($user);
-        $response->assertRedirect(route('dashboard', absolute: false));
+        $response->assertRedirect(route('beranda', absolute: false));
     }
 
     public function test_users_can_not_authenticate_with_invalid_password(): void
@@ -65,5 +65,15 @@ class AuthenticationTest extends TestCase
 
         $this->assertGuest();
         $response->assertRedirect('/');
+    }
+
+    public function test_authenticated_users_can_render_beranda_screen(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->get('/beranda');
+
+        $response->assertOk();
+        $response->assertInertia(fn ($page) => $page->component('Beranda'));
     }
 }

@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable(['category_id', 'name', 'description', 'price', 'sales_price', 'stock', 'image'])]
 class Product extends Model
@@ -26,6 +27,16 @@ class Product extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(CategoriesProduct::class, 'category_id');
+    }
+
+    /**
+     * Get the product voucher rules associated with the product.
+     *
+     * @return HasMany<ProductVoucher, $this>
+     */
+    public function productVouchers(): HasMany
+    {
+        return $this->hasMany(ProductVoucher::class, 'id_product');
     }
 
     /**

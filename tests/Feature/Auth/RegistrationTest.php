@@ -44,7 +44,7 @@ class RegistrationTest extends TestCase
         ]);
 
         $this->assertAuthenticated();
-        $response->assertRedirect(route('dashboard', absolute: false));
+        $response->assertRedirect(route('beranda', absolute: false));
 
         $this->assertDatabaseHas('users', [
             'name' => 'Budi Santoso',

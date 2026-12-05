@@ -215,11 +215,11 @@ const handleGoogleLogin = () => {
         </div>
 
         <!-- Brand Logo (Above Form Card) -->
-        <Link href="/" class="relative z-10 mb-2">
+        <Link href="/" class="relative z-10 mb-4">
             <img
-                src="/images/logo_withbackground.jpeg"
-                alt="kyroShop"
-                class="h-36 w-auto object-contain sm:h-40"
+                src="/images/LOGO_KYROPEDIA_nobg.png"
+                alt="kyropedia"
+                class="h-28 w-auto object-contain sm:h-32"
             />
         </Link>
 

@@ -9,41 +9,27 @@ use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ProductVoucherController;
 use App\Http\Controllers\Admin\ShippingMethodController;
 use App\Http\Controllers\Admin\VoucherController;
+use App\Http\Controllers\CartItemController;
+use App\Http\Controllers\ProductCatalogController;
 use App\Http\Controllers\ProfileController;
-use App\Models\CategoriesProduct;
-use App\Models\Product;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Schema;
-use Inertia\Inertia;
 
-Route::get('/', function () {
-    $categories = Schema::hasTable('categories')
-        ? CategoriesProduct::query()->orderBy('name')->get(['id', 'name'])
-        : collect();
+Route::get('/', [ProductCatalogController::class, 'index'])->name('welcome');
+Route::get('/products/{product}', [ProductCatalogController::class, 'show'])->name('products.show');
 
-    $products = Schema::hasTable('products')
-        ? Product::query()
-            ->with('category:id,name')
-            ->orderByDesc('id')
-            ->get(['id', 'category_id', 'name', 'price', 'sales_price', 'stock'])
-        : collect();
-
-    return Inertia::render('Welcome', [
-        'canLogin' => Route::has('login'),
-        'canRegister' => Route::has('register'),
-        'categories' => $categories,
-        'products' => $products,
-    ]);
-});
-
-Route::get('/dashboard', function () {
-    return Inertia::render('Dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+Route::get('/beranda', [ProductCatalogController::class, 'beranda'])
+    ->middleware(['auth', 'verified'])
+    ->name('beranda');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    Route::resource('cart', CartItemController::class)
+        ->only(['index', 'store', 'update', 'destroy'])
+        ->parameters(['cart' => 'cart_item'])
+        ->names('cart');
 });
 
 // Admin / Partner Authentication & Dashboard

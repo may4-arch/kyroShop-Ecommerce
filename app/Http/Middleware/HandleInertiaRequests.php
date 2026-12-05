@@ -2,7 +2,9 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\CartItem;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -33,6 +35,12 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'auth' => [
                 'user' => $request->user(),
+            ],
+            'cartCount' => fn () => $request->user() && Schema::hasTable('cart_items')
+                ? (int) CartItem::query()->where('user_id', $request->user()->id)->sum('quantity')
+                : 0,
+            'flash' => [
+                'success' => fn () => $request->session()->get('success'),
             ],
         ];
     }

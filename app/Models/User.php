@@ -37,6 +37,16 @@ class User extends Authenticatable
     }
 
     /**
+     * Get the shopping cart items for the user.
+     *
+     * @return HasMany<CartItem, $this>
+     */
+    public function cartItems(): HasMany
+    {
+        return $this->hasMany(CartItem::class);
+    }
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
