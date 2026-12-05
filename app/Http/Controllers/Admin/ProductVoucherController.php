@@ -10,6 +10,7 @@ use App\Models\ProductVoucher;
 use App\Models\Voucher;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -56,6 +57,10 @@ class ProductVoucherController extends Controller
                 ->orderBy('name')
                 ->get(['id', 'name', 'sales_price']),
             'vouchers' => Voucher::query()
+                ->when(
+                    Schema::hasColumn('vouchers', 'type_voucher'),
+                    fn ($q) => $q->where('type_voucher', 'products'),
+                )
                 ->orderBy('code')
                 ->get(['id', 'code', 'type', 'value']),
         ]);
@@ -97,6 +102,10 @@ class ProductVoucherController extends Controller
                 ->orderBy('name')
                 ->get(['id', 'name', 'sales_price']),
             'vouchers' => Voucher::query()
+                ->when(
+                    Schema::hasColumn('vouchers', 'type_voucher'),
+                    fn ($q) => $q->where('type_voucher', 'products'),
+                )
                 ->orderBy('code')
                 ->get(['id', 'code', 'type', 'value']),
         ]);

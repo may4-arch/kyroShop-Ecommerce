@@ -25,7 +25,7 @@ class VoucherController extends Controller
             ->when($search !== '', fn ($query) => $query->where('code', 'like', "%{$search}%"))
             ->when(in_array($type, ['percent', 'fixed'], true), fn ($query) => $query->where('type', $type))
             ->orderByDesc('id')
-            ->paginate(15, ['id', 'code', 'type', 'value', 'min_order', 'quota', 'start_date', 'end_date'])
+            ->paginate(15, ['id', 'code', 'type', 'type_voucher', 'value', 'min_order', 'quota', 'start_date', 'end_date'])
             ->withQueryString();
 
         return Inertia::render('admin/Vouchers/Index', [
@@ -65,6 +65,7 @@ class VoucherController extends Controller
                 'id' => $voucher->id,
                 'code' => $voucher->code,
                 'type' => $voucher->type,
+                'type_voucher' => $voucher->type_voucher ?? 'general',
                 'value' => $voucher->value,
                 'min_order' => $voucher->min_order,
                 'quota' => $voucher->quota,

@@ -13,6 +13,7 @@ const props = defineProps({
 const form = useForm({
     code: props.voucher.code,
     type: props.voucher.type,
+    type_voucher: props.voucher.type_voucher ?? 'general',
     value: props.voucher.value,
     min_order: props.voucher.min_order,
     quota: props.voucher.quota,
@@ -152,7 +153,27 @@ const submit = () => {
                         <InputError class="mt-1.5" :message="form.errors.quota" />
                     </div>
 
-                    <div class="hidden sm:block" />
+                    <div>
+                        <label
+                            for="type_voucher"
+                            class="block text-xs font-semibold text-slate-700"
+                        >
+                            Peruntukan Voucher
+                        </label>
+                        <select
+                            id="type_voucher"
+                            v-model="form.type_voucher"
+                            required
+                            class="mt-1.5 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#0EA5E9] focus:outline-none focus:ring-1 focus:ring-[#0EA5E9]"
+                        >
+                            <option value="general">General (Semua Pesanan)</option>
+                            <option value="products">Products (Produk Tertentu)</option>
+                        </select>
+                        <InputError
+                            class="mt-1.5"
+                            :message="form.errors.type_voucher"
+                        />
+                    </div>
 
                     <div>
                         <label

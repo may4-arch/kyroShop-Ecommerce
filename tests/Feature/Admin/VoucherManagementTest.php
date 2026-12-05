@@ -35,6 +35,7 @@ class VoucherManagementTest extends TestCase
                 $table->id();
                 $table->string('code', 50)->unique();
                 $table->enum('type', ['percent', 'fixed']);
+                $table->enum('type_voucher', ['general', 'products'])->default('general');
                 $table->decimal('value', 12, 2);
                 $table->decimal('min_order', 12, 2)->default(0);
                 $table->integer('quota')->default(0);
@@ -60,6 +61,7 @@ class VoucherManagementTest extends TestCase
             ->post(route('partner.vouchers.store'), [
                 'code' => 'hemat10',
                 'type' => 'percent',
+                'type_voucher' => 'products',
                 'value' => 10,
                 'min_order' => 100000,
                 'quota' => 50,
@@ -90,6 +92,7 @@ class VoucherManagementTest extends TestCase
             'id' => $voucher->id,
             'code' => 'HEMAT20K',
             'type' => 'fixed',
+            'type_voucher' => 'general',
             'quota' => 25,
         ]);
 

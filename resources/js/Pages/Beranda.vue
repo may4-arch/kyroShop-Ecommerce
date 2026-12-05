@@ -93,8 +93,8 @@ const getQtyLabel = (promo) => {
                     <!-- Brand Logo -->
                     <Link :href="route('beranda')" class="shrink-0">
                         <img
-                            src="/images/logo_withbackground.jpeg"
-                            alt="kyroShop"
+                            src="/images/LOGO_KYROPEDIA_nobg.png"
+                            alt="kyroPedia"
                             class="h-16 w-auto object-contain sm:h-20"
                         />
                     </Link>
@@ -121,7 +121,7 @@ const getQtyLabel = (promo) => {
                         <input
                             v-model="searchQuery"
                             type="search"
-                            placeholder="Cari kabel, lampu, panel, MCB..."
+                            placeholder="Cari produk eletrik yang kamu butuhkan..."
                             class="block w-full rounded-lg border border-gray-300 bg-white py-2 pl-10 pr-4 text-sm text-gray-800 placeholder-gray-400 focus:border-[#005CE6] focus:outline-none focus:ring-1 focus:ring-[#005CE6]"
                         />
                     </div>

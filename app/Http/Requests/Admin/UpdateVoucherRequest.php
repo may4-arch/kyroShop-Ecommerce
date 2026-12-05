@@ -24,6 +24,7 @@ class UpdateVoucherRequest extends FormRequest
     {
         $this->merge([
             'code' => Str::upper(trim((string) $this->input('code', ''))),
+            'type_voucher' => $this->input('type_voucher', 'general'),
         ]);
     }
 
@@ -42,6 +43,7 @@ class UpdateVoucherRequest extends FormRequest
                 Rule::unique('vouchers', 'code')->ignore($this->route('voucher')?->id),
             ],
             'type' => ['required', 'in:percent,fixed'],
+            'type_voucher' => ['required', 'in:general,products'],
             'value' => [
                 'required',
                 'numeric',

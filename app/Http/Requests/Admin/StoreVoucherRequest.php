@@ -24,6 +24,7 @@ class StoreVoucherRequest extends FormRequest
     {
         $this->merge([
             'code' => Str::upper(trim((string) $this->input('code', ''))),
+            'type_voucher' => $this->input('type_voucher', 'general'),
         ]);
     }
 
@@ -37,6 +38,7 @@ class StoreVoucherRequest extends FormRequest
         return [
             'code' => ['required', 'string', 'max:50', 'unique:vouchers,code'],
             'type' => ['required', 'in:percent,fixed'],
+            'type_voucher' => ['required', 'in:general,products'],
             'value' => [
                 'required',
                 'numeric',

@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 
-#[Fillable(['code', 'type', 'value', 'min_order', 'quota', 'start_date', 'end_date'])]
+#[Fillable(['code', 'type', 'type_voucher', 'value', 'min_order', 'quota', 'start_date', 'end_date'])]
 class Voucher extends Model
 {
     /**

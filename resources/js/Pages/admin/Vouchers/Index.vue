@@ -117,6 +117,7 @@ const formatDate = (value) => {
                         <tr>
                             <th class="w-14 px-5 py-3">No</th>
                             <th class="px-5 py-3">Kode</th>
+                            <th class="px-5 py-3">Kategori</th>
                             <th class="px-5 py-3">Tipe</th>
                             <th class="px-5 py-3">Nilai</th>
                             <th class="px-5 py-3">Min. Order</th>
@@ -128,7 +129,7 @@ const formatDate = (value) => {
                     <tbody class="divide-y divide-slate-100 text-slate-700">
                         <tr v-if="vouchers.data.length === 0">
                             <td
-                                colspan="8"
+                                colspan="9"
                                 class="px-5 py-8 text-center text-slate-500"
                             >
                                 Belum ada data voucher.
@@ -143,6 +144,22 @@ const formatDate = (value) => {
                             </td>
                             <td class="px-5 py-3 font-bold text-slate-900">
                                 {{ voucher.code }}
+                            </td>
+                            <td class="px-5 py-3">
+                                <span
+                                    class="inline-block rounded border px-2 py-0.5 text-[11px] font-semibold"
+                                    :class="
+                                        voucher.type_voucher === 'products'
+                                            ? 'border-amber-200 bg-amber-50 text-amber-700'
+                                            : 'border-slate-200 bg-slate-100 text-slate-700'
+                                    "
+                                >
+                                    {{
+                                        voucher.type_voucher === 'products'
+                                            ? 'Products'
+                                            : 'General'
+                                    }}
+                                </span>
                             </td>
                             <td class="px-5 py-3">
                                 <span

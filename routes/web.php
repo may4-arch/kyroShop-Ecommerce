@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\ProductVoucherController;
 use App\Http\Controllers\Admin\ShippingMethodController;
 use App\Http\Controllers\Admin\VoucherController;
 use App\Http\Controllers\CartItemController;
+use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\ProductCatalogController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -24,12 +25,14 @@ Route::get('/beranda', [ProductCatalogController::class, 'beranda'])
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
     Route::resource('cart', CartItemController::class)
         ->only(['index', 'store', 'update', 'destroy'])
         ->parameters(['cart' => 'cart_item'])
         ->names('cart');
+
+    Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
+    Route::post('/checkout/addresses', [CheckoutController::class, 'storeAddress'])->name('checkout.addresses.store');
 });
 
 // Admin / Partner Authentication & Dashboard

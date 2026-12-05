@@ -143,6 +143,16 @@ const submitSearch = () => {
     const q = searchQuery.value.trim();
     router.get(route('beranda'), q ? { search: q } : {});
 };
+
+const goToCheckout = () => {
+    if (selectedIds.value.length === 0) {
+        return;
+    }
+
+    router.get(route('checkout.index'), {
+        cart_item_ids: selectedIds.value,
+    });
+};
 </script>
 
 <template>
@@ -577,10 +587,11 @@ const submitSearch = () => {
                             </span>
                         </div>
 
-                        <!-- Static Checkout Button for now -->
+                        <!-- Checkout Button -->
                         <button
                             type="button"
                             :disabled="selectedItems.length === 0"
+                            @click="goToCheckout"
                             class="mt-5 flex w-full items-center justify-center rounded-lg bg-[#005CE6] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#004CC2] focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                         >
                             Checkout ({{ totalSelectedQuantity }})

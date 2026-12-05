@@ -156,6 +156,18 @@ const handleAddToCart = () => {
     );
 };
 
+const handleCheckout = () => {
+    if (!isAuthenticated.value) {
+        router.visit(route('login'));
+        return;
+    }
+
+    router.get(route('checkout.index'), {
+        product_id: props.product.id,
+        quantity: quantity.value,
+    });
+};
+
 const handleCustomerAction = () => {
     if (!isAuthenticated.value) {
         router.visit(route('login'));
@@ -629,8 +641,9 @@ const handleCustomerAction = () => {
 
                                 <button
                                     type="button"
-                                    @click="handleCustomerAction"
-                                    class="flex w-full items-center justify-center rounded-lg border border-[#005CE6] bg-white px-4 py-2.5 text-sm font-bold text-[#005CE6] hover:bg-blue-50 focus:outline-none"
+                                    :disabled="product.stock <= 0"
+                                    @click="handleCheckout"
+                                    class="flex w-full items-center justify-center rounded-lg border border-[#005CE6] bg-white px-4 py-2.5 text-sm font-bold text-[#005CE6] hover:bg-blue-50 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                                 >
                                     Checkout
                                 </button>
