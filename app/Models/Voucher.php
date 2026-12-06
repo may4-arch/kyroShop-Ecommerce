@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable(['code', 'type', 'type_voucher', 'value', 'min_order', 'quota', 'start_date', 'end_date'])]
 class Voucher extends Model
@@ -16,6 +17,16 @@ class Voucher extends Model
     protected $table = 'vouchers';
 
     public $timestamps = false;
+
+    /**
+     * Get the registered product voucher rules for this voucher.
+     *
+     * @return HasMany<ProductVoucher, $this>
+     */
+    public function productVouchers(): HasMany
+    {
+        return $this->hasMany(ProductVoucher::class, 'id_voucher');
+    }
 
     /**
      * Get the attributes that should be cast.

@@ -38,7 +38,7 @@ const sidebarGroups = [
     {
         header: 'Reports',
         children: [
-            { key: 'sales-transactions', label: 'Sales Transactions', routeName: null },
+            { key: 'sales-transactions', label: 'Sales Transactions', routeName: 'partner.sales-transactions.index' },
         ],
     },
 ];
@@ -53,6 +53,11 @@ const logout = () => {
         <!-- Sidebar -->
         <aside class="flex w-56 shrink-0 flex-col border-r border-gray-200 bg-white">
             <div class="border-b border-gray-200 px-5 py-4">
+                <img
+                    src="/images/LOGO_KYROPEDIA_nobg.png"
+                    alt="kyroPedia"
+                    class="mb-2 h-10 w-auto object-contain"
+                />
                 <p class="text-sm font-bold text-gray-900">Partner Center</p>
                 <p class="text-[11px] text-gray-500">Admin E-Commerce</p>
             </div>

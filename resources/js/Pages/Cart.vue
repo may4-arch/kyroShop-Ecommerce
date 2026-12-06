@@ -165,8 +165,8 @@ const goToCheckout = () => {
                 <div class="flex items-center gap-3 sm:gap-4">
                     <Link :href="route('beranda')" class="shrink-0">
                         <img
-                            src="/images/logo_withbackground.jpeg"
-                            alt="kyroShop"
+                            src="/images/LOGO_KYROPEDIA_nobg.png"
+                            alt="kyroPedia"
                             class="h-16 w-auto object-contain sm:h-20"
                         />
                     </Link>
@@ -228,9 +228,9 @@ const goToCheckout = () => {
                             </span>
                         </Link>
 
-                        <button
-                            type="button"
-                            class="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-700 hover:border-[#005CE6] hover:text-[#005CE6] focus:outline-none sm:text-sm"
+                        <Link
+                            :href="route('orders.index')"
+                            class="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-700 hover:border-[#005CE6] hover:text-[#005CE6] sm:text-sm"
                         >
                             <svg
                                 xmlns="http://www.w3.org/2000/svg"
@@ -250,7 +250,7 @@ const goToCheckout = () => {
                                 <line x1="16" y1="17" x2="8" y2="17" />
                             </svg>
                             <span class="hidden sm:inline">Pesanan</span>
-                        </button>
+                        </Link>
 
                         <Dropdown align="right" width="48">
                             <template #trigger>

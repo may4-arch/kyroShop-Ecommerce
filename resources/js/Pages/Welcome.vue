@@ -90,17 +90,17 @@ const getQtyLabel = (promo) => {
 
 <template>
     <div class="min-h-screen bg-white text-gray-800">
-        <Head title="Beranda" />
+        <Head title="Kyropedia" />
 
-        <!-- Clean Header: Logo + Search + Masuk & Daftar + Lokasi Toko -->
+        <!-- Header Customer: Logo + Search + Keranjang, Pesanan & Profil + Lokasi Toko -->
         <header class="sticky top-0 z-20 border-b border-gray-200 bg-white">
             <div class="mx-auto max-w-7xl px-4 py-2 sm:px-6">
                 <div class="flex items-center gap-3 sm:gap-4">
                     <!-- Brand Logo -->
-                    <Link href="/" class="shrink-0">
+                    <Link :href="route('welcome')" class="shrink-0">
                         <img
-                            src="/images/logo_withbackground.jpeg"
-                            alt="kyroShop"
+                            src="/images/LOGO_KYROPEDIA_nobg.png"
+                            alt="kyroPedia"
                             class="h-16 w-auto object-contain sm:h-20"
                         />
                     </Link>
@@ -127,39 +127,28 @@ const getQtyLabel = (promo) => {
                         <input
                             v-model="searchQuery"
                             type="search"
-                            placeholder="Cari kabel, lampu, panel, MCB..."
+                            placeholder="Cari produk eletrik yang kamu butuhkan..."
                             class="block w-full rounded-lg border border-gray-300 bg-white py-2 pl-10 pr-4 text-sm text-gray-800 placeholder-gray-400 focus:border-[#005CE6] focus:outline-none focus:ring-1 focus:ring-[#005CE6]"
                         />
                     </div>
 
-                    <!-- Auth Buttons -->
+                    <!-- Guest: Masuk & Daftar -->
                     <div v-if="canLogin" class="flex shrink-0 items-center gap-2.5">
                         <Link
-                            v-if="$page.props.auth?.user"
-                            :href="route('beranda')"
+                            :href="route('login')"
+                            class="rounded-lg border border-[#005CE6] bg-white px-4 py-2 text-sm font-bold text-[#005CE6] hover:bg-blue-50"
+                        >
+                            Masuk
+                        </Link>
+                        <Link
+                            v-if="canRegister"
+                            :href="route('register')"
                             class="rounded-lg bg-[#005CE6] px-4 py-2 text-sm font-bold text-white hover:bg-[#004CC2]"
                         >
-                            Beranda
+                            Daftar
                         </Link>
-
-                        <template v-else>
-                            <Link
-                                :href="route('login')"
-                                class="rounded-lg border border-[#005CE6] bg-white px-4 py-2 text-sm font-bold text-[#005CE6] hover:bg-blue-50"
-                            >
-                                Masuk
-                            </Link>
-                            <Link
-                                v-if="canRegister"
-                                :href="route('register')"
-                                class="rounded-lg bg-[#005CE6] px-4 py-2 text-sm font-bold text-white hover:bg-[#004CC2]"
-                            >
-                                Daftar
-                            </Link>
-                        </template>
                     </div>
                 </div>
-
                 <!-- Lokasi Toko -->
                 <div class="mt-2 flex items-center justify-end">
                     <div class="inline-flex items-center gap-1 text-xs text-gray-600">
@@ -285,7 +274,6 @@ const getQtyLabel = (promo) => {
                         <!-- Price Section: Discounted vs Normal -->
                         <div class="mt-2">
                             <template v-if="getActiveVoucher(product)">
-                                <!-- Harga Diskon (Merah) -->
                                 <p class="text-sm font-bold text-rose-600">
                                     {{
                                         formatIdr(
@@ -295,7 +283,6 @@ const getQtyLabel = (promo) => {
                                     }}
                                 </p>
 
-                                <!-- Harga Normal Dicoret + Persentase -->
                                 <div class="mt-0.5 flex items-center gap-1.5">
                                     <span
                                         class="rounded bg-rose-50 px-1 py-0.5 text-[10px] font-bold text-rose-600"
@@ -314,7 +301,6 @@ const getQtyLabel = (promo) => {
                                     </span>
                                 </div>
 
-                                <!-- Info Voucher & Qty -->
                                 <p
                                     v-if="getActiveVoucher(product).voucher"
                                     class="mt-1 truncate text-[10px] font-medium text-orange-600"

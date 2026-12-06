@@ -158,10 +158,10 @@ const getQtyLabel = (promo) => {
                             </span>
                         </Link>
 
-                        <!-- Pesanan (Static Button) -->
-                        <button
-                            type="button"
-                            class="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-700 hover:border-[#005CE6] hover:text-[#005CE6] focus:outline-none sm:text-sm"
+                        <!-- Pesanan -->
+                        <Link
+                            :href="route('orders.index')"
+                            class="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-700 hover:border-[#005CE6] hover:text-[#005CE6] sm:text-sm"
                         >
                             <svg
                                 xmlns="http://www.w3.org/2000/svg"
@@ -181,7 +181,7 @@ const getQtyLabel = (promo) => {
                                 <line x1="16" y1="17" x2="8" y2="17" />
                             </svg>
                             <span class="hidden sm:inline">Pesanan</span>
-                        </button>
+                        </Link>
 
                         <!-- Profil Dropdown -->
                         <Dropdown align="right" width="48">

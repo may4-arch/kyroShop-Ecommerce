@@ -3,7 +3,7 @@ import Checkbox from '@/Components/Checkbox.vue';
 import InputError from '@/Components/InputError.vue';
 import { formatIdr } from '@/utils/currency';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
-import { computed, ref, watch } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 
 const props = defineProps({
     mode: {
@@ -29,6 +29,13 @@ const props = defineProps({
     vouchers: {
         type: Array,
         default: () => [],
+    },
+    midtrans: {
+        type: Object,
+        default: () => ({
+            clientKey: '',
+            snapUrl: 'https://app.sandbox.midtrans.com/snap/snap.js',
+        }),
     },
 });
 
@@ -67,26 +74,16 @@ const useInsurance = ref(false);
 const note = ref('');
 const showNoteInput = ref(false);
 
-const paymentMethods = [
-    { id: 'bri_va', badge: 'BRIVA', label: 'BRI Virtual Account' },
-    {
-        id: 'retail',
-        badge: 'RETAIL',
-        label: 'Alfamart / Alfamidi / Lawson / Dan+Dan',
-    },
-    { id: 'mandiri_va', badge: 'MANDIRI', label: 'Mandiri Virtual Account' },
-    { id: 'bca_va', badge: 'BCA', label: 'BCA Virtual Account' },
-    { id: 'bni_va', badge: 'BNI', label: 'BNI Virtual Account' },
-    { id: 'qris', badge: 'QRIS', label: 'QRIS' },
-];
-
-const selectedPaymentMethod = ref('bri_va');
 const selectedVoucherId = ref(null);
 
 const showAddressModal = ref(false);
 const showAddAddressForm = ref(false);
 const showVoucherModal = ref(false);
 const paymentNotice = ref('');
+const paymentError = ref('');
+const isProcessingPayment = ref(false);
+const cachedSnapSession = ref(null);
+const completedOrder = ref(null);
 
 const selectedAddress = computed(() =>
     props.addresses.find((addr) => addr.id === selectedAddressId.value) ?? null,
@@ -188,22 +185,143 @@ const itemDiscount = computed(() =>
     Math.max(0, rawSubtotal.value - subtotalAfterItemPromo.value),
 );
 
+const getVoucherRules = (voucher) => voucher?.product_vouchers ?? [];
+
+const isVoucherProductSpecific = (voucher) =>
+    getVoucherRules(voucher).length > 0 || voucher?.type_voucher === 'products';
+
+const getVoucherEligibleItems = (voucher) => {
+    if (!voucher) {
+        return [];
+    }
+
+    if (!isVoucherProductSpecific(voucher)) {
+        return localItems.value;
+    }
+
+    const rules = getVoucherRules(voucher);
+    if (!rules.length) {
+        return [];
+    }
+
+    return localItems.value.filter((item) => {
+        const rule = rules.find(
+            (r) => Number(r.id_product) === Number(item.product?.id),
+        );
+        if (!rule) {
+            return false;
+        }
+
+        const qty = Number(item.quantity ?? 1);
+        return (
+            qty >= Number(rule.qty_min ?? 1) &&
+            qty <= Number(rule.qty_max ?? Infinity)
+        );
+    });
+};
+
+const isVoucherAlreadyAppliedAsItemPromo = (voucher) => {
+    const eligibleItems = getVoucherEligibleItems(voucher);
+    if (!eligibleItems.length || !isVoucherProductSpecific(voucher)) {
+        return false;
+    }
+
+    return eligibleItems.every(
+        (item) =>
+            isItemPromoApplicable(item) &&
+            Number(getActiveProductVoucher(item.product)?.id_voucher) ===
+                Number(voucher.id),
+    );
+};
+
+const isVoucherSelectable = (voucher) => {
+    const eligibleItems = getVoucherEligibleItems(voucher);
+    if (eligibleItems.length === 0) {
+        return false;
+    }
+
+    // Hindari diskon ganda jika produk sudah mendapat harga promo dari voucher yang sama
+    if (isVoucherAlreadyAppliedAsItemPromo(voucher)) {
+        return false;
+    }
+
+    const eligibleSubtotal = eligibleItems.reduce(
+        (sum, item) => sum + getItemUnitFinalPrice(item) * Number(item.quantity),
+        0,
+    );
+
+    return eligibleSubtotal >= Number(voucher.min_order ?? 0);
+};
+
+const getVoucherRestrictionHint = (voucher) => {
+    const rules = getVoucherRules(voucher);
+    if (!rules.length) {
+        return voucher?.type_voucher === 'products'
+            ? 'Belum ada produk terdaftar pada voucher ini'
+            : '';
+    }
+
+    const matchedRule = rules.find((r) =>
+        localItems.value.some(
+            (item) => Number(item.product?.id) === Number(r.id_product),
+        ),
+    );
+
+    if (!matchedRule) {
+        return 'Khusus produk terdaftar';
+    }
+
+    const qtyLabel =
+        matchedRule.qty_min === matchedRule.qty_max
+            ? `${matchedRule.qty_min}`
+            : `${matchedRule.qty_min}–${matchedRule.qty_max}`;
+
+    return `Khusus produk terdaftar (Qty ${qtyLabel})`;
+};
+
+watch(
+    [localItems, () => props.vouchers],
+    () => {
+        if (
+            selectedVoucher.value &&
+            !isVoucherSelectable(selectedVoucher.value)
+        ) {
+            selectedVoucherId.value = null;
+        }
+    },
+    { deep: true },
+);
+
 const orderVoucherDiscount = computed(() => {
-    if (!selectedVoucher.value) {
+    if (!selectedVoucher.value || !isVoucherSelectable(selectedVoucher.value)) {
         return 0;
     }
 
+    const eligibleItems = getVoucherEligibleItems(selectedVoucher.value).filter(
+        (item) =>
+            !(
+                isItemPromoApplicable(item) &&
+                Number(getActiveProductVoucher(item.product)?.id_voucher) ===
+                    Number(selectedVoucher.value.id)
+            ),
+    );
+
+    const eligibleSubtotal = eligibleItems.reduce(
+        (sum, item) => sum + getItemUnitFinalPrice(item) * Number(item.quantity),
+        0,
+    );
+
     const minOrder = Number(selectedVoucher.value.min_order ?? 0);
-    if (subtotalAfterItemPromo.value < minOrder) {
+    if (eligibleSubtotal < minOrder) {
         return 0;
     }
 
     const val = Number(selectedVoucher.value.value ?? 0);
     if (selectedVoucher.value.type === 'percent') {
-        return Math.round(subtotalAfterItemPromo.value * (val / 100) * 100) / 100;
+        return Math.round(eligibleSubtotal * (val / 100) * 100) / 100;
     }
 
-    return Math.min(subtotalAfterItemPromo.value, val);
+    return Math.min(eligibleSubtotal, val);
 });
 
 const shippingCost = computed(() => 0);
@@ -256,21 +374,172 @@ const submitNewAddress = () => {
     });
 };
 
-const handlePayNow = () => {
+const getCsrfToken = () =>
+    document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ??
+    '';
+
+const ensureSnapLoaded = () =>
+    new Promise((resolve, reject) => {
+        if (typeof window !== 'undefined' && window.snap) {
+            resolve(window.snap);
+            return;
+        }
+
+        const existing = document.getElementById('midtrans-snap-script');
+        if (existing) {
+            existing.addEventListener('load', () => resolve(window.snap), {
+                once: true,
+            });
+            existing.addEventListener(
+                'error',
+                () => reject(new Error('Gagal memuat Midtrans Snap.')),
+                { once: true },
+            );
+            return;
+        }
+
+        const script = document.createElement('script');
+        script.id = 'midtrans-snap-script';
+        script.src =
+            props.midtrans?.snapUrl ||
+            'https://app.sandbox.midtrans.com/snap/snap.js';
+        if (props.midtrans?.clientKey) {
+            script.setAttribute('data-client-key', props.midtrans.clientKey);
+        }
+        script.onload = () => resolve(window.snap);
+        script.onerror = () => reject(new Error('Gagal memuat Midtrans Snap.'));
+        document.head.appendChild(script);
+    });
+
+onMounted(() => {
+    if (props.midtrans?.clientKey) {
+        ensureSnapLoaded().catch(() => {});
+    }
+});
+
+const postJson = async (url, payload) => {
+    const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': getCsrfToken(),
+            'X-Requested-With': 'XMLHttpRequest',
+        },
+        credentials: 'same-origin',
+        body: JSON.stringify(payload),
+    });
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+        const firstError = data?.errors
+            ? Object.values(data.errors).flat()[0]
+            : null;
+        throw new Error(
+            firstError || data?.message || 'Terjadi kesalahan pada server.',
+        );
+    }
+
+    return data;
+};
+
+const buildCheckoutPayload = () => ({
+    address_id: selectedAddress.value?.id ?? null,
+    shipping_id: selectedShipping.value?.id ?? null,
+    voucher_id: selectedVoucherId.value ?? null,
+    use_insurance: Boolean(useInsurance.value),
+    items: localItems.value.map((item) => ({
+        product_id: item.product?.id,
+        quantity: Number(item.quantity),
+        cart_item_id: item.cart_item_id ?? null,
+    })),
+});
+
+const finishSuccessRedirect = () => {
+    completedOrder.value = null;
+    router.visit(route('beranda'));
+};
+
+const handlePayNow = async () => {
     paymentNotice.value = '';
+    paymentError.value = '';
 
     if (!selectedAddress.value) {
-        paymentNotice.value = 'Silakan pilih atau tambahkan alamat pengiriman terlebih dahulu.';
+        paymentError.value =
+            'Silakan pilih atau tambahkan alamat pengiriman terlebih dahulu.';
         return;
     }
 
     if (props.shippingMethods.length > 0 && !selectedShipping.value) {
-        paymentNotice.value = 'Silakan pilih metode pengiriman.';
+        paymentError.value = 'Silakan pilih metode pengiriman.';
         return;
     }
 
-    const method = paymentMethods.find((m) => m.id === selectedPaymentMethod.value);
-    paymentNotice.value = `Metode ${method?.label ?? 'Pembayaran'} dipilih — siap dihubungkan ke proses pembayaran.`;
+    isProcessingPayment.value = true;
+
+    try {
+        await ensureSnapLoaded();
+
+        const payload = buildCheckoutPayload();
+        const signature = JSON.stringify(payload);
+
+        let snapSession =
+            cachedSnapSession.value?.signature === signature
+                ? cachedSnapSession.value
+                : null;
+
+        if (!snapSession) {
+            const tokenRes = await postJson(
+                route('checkout.snap-token'),
+                payload,
+            );
+            snapSession = {
+                signature,
+                order_code: tokenRes.order_code,
+                snap_token: tokenRes.snap_token,
+            };
+            cachedSnapSession.value = snapSession;
+        }
+
+        window.snap.pay(snapSession.snap_token, {
+            onSuccess: async (result) => {
+                try {
+                    const saved = await postJson(route('checkout.complete'), {
+                        order_code: snapSession.order_code,
+                        snap_token: snapSession.snap_token,
+                        payment_result: result ?? {},
+                    });
+                    cachedSnapSession.value = null;
+                    completedOrder.value = saved.order;
+                } catch (err) {
+                    paymentError.value =
+                        err.message ||
+                        'Pembayaran berhasil tetapi gagal menyimpan transaksi.';
+                } finally {
+                    isProcessingPayment.value = false;
+                }
+            },
+            onPending: () => {
+                isProcessingPayment.value = false;
+                paymentNotice.value =
+                    'Menunggu pembayaran diselesaikan. Setelah membayar, klik Bayar Sekarang kembali lalu tekan Cek Status pada popup Midtrans.';
+            },
+            onError: () => {
+                cachedSnapSession.value = null;
+                isProcessingPayment.value = false;
+                paymentError.value =
+                    'Pembayaran gagal diproses oleh Midtrans. Silakan coba kembali.';
+            },
+            onClose: () => {
+                isProcessingPayment.value = false;
+            },
+        });
+    } catch (err) {
+        isProcessingPayment.value = false;
+        paymentError.value =
+            err.message || 'Gagal membuka pembayaran Midtrans.';
+    }
 };
 </script>
 
@@ -285,8 +554,8 @@ const handlePayNow = () => {
             >
                 <Link :href="route('beranda')" class="shrink-0">
                     <img
-                        src="/images/logo_withbackground.jpeg"
-                        alt="kyroShop"
+                        src="/images/LOGO_KYROPEDIA_nobg.png"
+                        alt="kyroPedia"
                         class="h-14 w-auto object-contain sm:h-16"
                     />
                 </Link>
@@ -584,41 +853,13 @@ const handlePayNow = () => {
                     </section>
                 </div>
 
-                <!-- Right Column: Payment Methods, Promo, & Order Summary -->
+                <!-- Right Column: Promo & Order Summary -->
                 <div class="lg:col-span-5">
                     <div
                         class="overflow-hidden rounded-xl border border-gray-200 bg-white lg:sticky lg:top-6"
                     >
-                        <!-- Payment Method Radio List -->
-                        <div class="max-h-52 divide-y divide-gray-100 overflow-y-auto px-5">
-                            <label
-                                v-for="method in paymentMethods"
-                                :key="method.id"
-                                class="flex cursor-pointer items-center justify-between gap-3 py-3.5"
-                            >
-                                <div class="flex items-center gap-3">
-                                    <span
-                                        class="inline-flex w-14 justify-center rounded border border-gray-200 bg-gray-50 px-1.5 py-0.5 text-[10px] font-extrabold tracking-tight text-[#005CE6]"
-                                    >
-                                        {{ method.badge }}
-                                    </span>
-                                    <span class="text-xs font-medium text-gray-800 sm:text-sm">
-                                        {{ method.label }}
-                                    </span>
-                                </div>
-
-                                <input
-                                    v-model="selectedPaymentMethod"
-                                    type="radio"
-                                    name="payment_method"
-                                    :value="method.id"
-                                    class="h-4 w-4 border-gray-300 text-[#005CE6] focus:ring-[#005CE6]"
-                                />
-                            </label>
-                        </div>
-
                         <!-- Promo Button & Discount Breakdown -->
-                        <div class="border-t border-gray-100 px-5 py-4">
+                        <div class="px-5 py-4">
                             <button
                                 type="button"
                                 @click="showVoucherModal = true"
@@ -731,8 +972,9 @@ const handlePayNow = () => {
 
                             <button
                                 type="button"
+                                :disabled="isProcessingPayment"
                                 @click="handlePayNow"
-                                class="mt-3.5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#005CE6] px-4 py-3 text-sm font-bold text-white hover:bg-[#004CC2] focus:outline-none"
+                                class="mt-3.5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#005CE6] px-4 py-3 text-sm font-bold text-white hover:bg-[#004CC2] focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
                             >
                                 <svg
                                     xmlns="http://www.w3.org/2000/svg"
@@ -749,8 +991,21 @@ const handlePayNow = () => {
                                     />
                                     <path d="m9 12 2 2 4-4" />
                                 </svg>
-                                <span>Bayar Sekarang</span>
+                                <span>
+                                    {{
+                                        isProcessingPayment
+                                            ? 'Memproses Pembayaran...'
+                                            : 'Bayar Sekarang'
+                                    }}
+                                </span>
                             </button>
+
+                            <p
+                                v-if="paymentError"
+                                class="mt-2.5 rounded-lg bg-rose-50 px-3 py-2 text-center text-xs font-medium text-rose-600"
+                            >
+                                {{ paymentError }}
+                            </p>
 
                             <p
                                 v-if="paymentNotice"
@@ -1010,9 +1265,7 @@ const handlePayNow = () => {
                         v-for="voucher in vouchers"
                         :key="voucher.id"
                         type="button"
-                        :disabled="
-                            subtotalAfterItemPromo < Number(voucher.min_order ?? 0)
-                        "
+                        :disabled="!isVoucherSelectable(voucher)"
                         @click="
                             selectedVoucherId =
                                 selectedVoucherId === voucher.id
@@ -1042,24 +1295,101 @@ const handlePayNow = () => {
                             <p class="mt-0.5 text-[11px] text-gray-400">
                                 Min. belanja {{ formatIdr(voucher.min_order) }}
                             </p>
+                            <p
+                                v-if="getVoucherRestrictionHint(voucher)"
+                                class="mt-0.5 text-[11px] font-medium text-amber-600"
+                            >
+                                {{
+                                    isVoucherAlreadyAppliedAsItemPromo(voucher)
+                                        ? 'Sudah otomatis aktif pada harga produk'
+                                        : getVoucherRestrictionHint(voucher)
+                                }}
+                            </p>
                         </div>
 
                         <span
                             class="rounded-lg px-2.5 py-1 text-xs font-bold"
                             :class="
-                                selectedVoucherId === voucher.id
+                                selectedVoucherId === voucher.id ||
+                                isVoucherAlreadyAppliedAsItemPromo(voucher)
                                     ? 'bg-[#005CE6] text-white'
                                     : 'border border-[#005CE6] text-[#005CE6]'
                             "
                         >
                             {{
-                                selectedVoucherId === voucher.id
+                                selectedVoucherId === voucher.id ||
+                                isVoucherAlreadyAppliedAsItemPromo(voucher)
                                     ? 'Terpakai'
                                     : 'Pakai'
                             }}
                         </span>
                     </button>
                 </div>
+            </div>
+        </div>
+
+        <!-- SweetAlert-style Payment Success Dialog -->
+        <div
+            v-if="completedOrder"
+            class="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/50 px-4"
+        >
+            <div
+                class="w-full max-w-sm rounded-2xl bg-white p-6 text-center shadow-xl"
+            >
+                <div
+                    class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-600"
+                >
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        class="h-8 w-8"
+                    >
+                        <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                </div>
+
+                <h3 class="mt-4 text-lg font-bold text-gray-900">
+                    Pembayaran Berhasil!
+                </h3>
+                <p class="mt-1 text-xs text-gray-500">
+                    Transaksi Anda telah berhasil diproses dan tercatat.
+                </p>
+
+                <div
+                    class="mt-4 space-y-2 rounded-xl border border-gray-100 bg-gray-50 p-3.5 text-left text-xs"
+                >
+                    <div class="flex items-center justify-between">
+                        <span class="text-gray-500">Kode Pesanan</span>
+                        <span class="font-bold text-gray-900">
+                            {{ completedOrder.order_code }}
+                        </span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-gray-500">Metode Pembayaran</span>
+                        <span class="font-bold uppercase text-[#005CE6]">
+                            {{ completedOrder.payment_type }}
+                        </span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-gray-500">Total Dibayar</span>
+                        <span class="font-bold text-gray-900">
+                            {{ formatIdr(completedOrder.total) }}
+                        </span>
+                    </div>
+                </div>
+
+                <button
+                    type="button"
+                    @click="finishSuccessRedirect"
+                    class="mt-5 w-full rounded-xl bg-[#005CE6] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#004CC2] focus:outline-none"
+                >
+                    OK, Kembali ke Beranda
+                </button>
             </div>
         </div>
     </div>

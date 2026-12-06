@@ -32,7 +32,7 @@ const maxWidthClass = computed(() => {
     >
         <div v-if="showLogo">
             <Link href="/">
-                <ApplicationLogo class="h-16 w-16 fill-current text-indigo-600" />
+                <ApplicationLogo class="h-16 w-auto" />
             </Link>
         </div>
 

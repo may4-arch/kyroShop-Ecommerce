@@ -7,10 +7,12 @@ use App\Http\Controllers\Admin\LocationController;
 use App\Http\Controllers\Admin\PartnerAuthController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ProductVoucherController;
+use App\Http\Controllers\Admin\SalesTransactionController;
 use App\Http\Controllers\Admin\ShippingMethodController;
 use App\Http\Controllers\Admin\VoucherController;
 use App\Http\Controllers\CartItemController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductCatalogController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -33,6 +35,13 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
     Route::post('/checkout/addresses', [CheckoutController::class, 'storeAddress'])->name('checkout.addresses.store');
+    Route::post('/checkout/snap-token', [CheckoutController::class, 'createSnapToken'])->name('checkout.snap-token');
+    Route::post('/checkout/complete', [CheckoutController::class, 'complete'])->name('checkout.complete');
+
+    Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
+    Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
+    Route::post('/orders/{order}/finish', [OrderController::class, 'finish'])->name('orders.finish');
+    Route::post('/orders/{order}/buy-again', [OrderController::class, 'buyAgain'])->name('orders.buy-again');
 });
 
 // Admin / Partner Authentication & Dashboard
@@ -77,6 +86,11 @@ Route::middleware('admin')->group(function () {
         ->except(['show'])
         ->parameters(['product-vouchers' => 'product_voucher'])
         ->names('partner.product-vouchers');
+
+    Route::resource('admin/sales-transactions', SalesTransactionController::class)
+        ->only(['index', 'show', 'update'])
+        ->parameters(['sales-transactions' => 'order'])
+        ->names('partner.sales-transactions');
 });
 
 require __DIR__.'/auth.php';
