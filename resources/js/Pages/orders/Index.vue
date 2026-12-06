@@ -13,11 +13,11 @@ defineProps({
 
 const statusLabels = {
     pending: 'Pending',
-    process: 'Diproses',
-    sent: 'Dikirim',
-    shipped: 'Dalam Pengiriman',
-    cancelled: 'Dibatalkan',
-    completed: 'Selesai',
+    process: 'Dikemas',
+    await: 'Menunggu Driver',
+    shipped: 'Dikirim',
+    cancelled: 'Dibatalkan Toko',
+    completed: 'Diterima',
 };
 
 const statusClass = (status) => {

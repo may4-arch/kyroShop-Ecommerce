@@ -17,7 +17,7 @@ class SalesTransactionController extends Controller
      *
      * @var array<int, string>
      */
-    public const STATUSES = ['pending', 'process', 'sent', 'shipped', 'cancelled', 'completed'];
+    public const STATUSES = ['pending', 'process', 'await', 'shipped', 'cancelled', 'completed'];
 
     /**
      * Display incoming customer transactions.

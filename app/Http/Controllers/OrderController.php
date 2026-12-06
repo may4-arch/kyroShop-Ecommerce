@@ -55,6 +55,28 @@ class OrderController extends Controller
     }
 
     /**
+     * Display the invoice preview for a paid customer order.
+     */
+    public function invoice(Request $request, Order $order): Response
+    {
+        abort_unless((int) $order->user_id === (int) $request->user()->id, 403);
+        abort_unless($order->payment_status === 'paid', 403);
+
+        $order->load([
+            'user:id,name,email,phone',
+            'address.location:id,province,city',
+            'shippingMethod:id,name',
+            'voucher:id,code',
+            'items.product:id,name',
+            'payments:id,order_id,transaction_id,payment_type,gross_amount,transaction_status',
+        ]);
+
+        return Inertia::render('orders/Invoice', [
+            'order' => $order,
+        ]);
+    }
+
+    /**
      * Mark a completed order as finished by the customer so it switches to Buy Again.
      */
     public function finish(Request $request, Order $order): RedirectResponse

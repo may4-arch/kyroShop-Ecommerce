@@ -100,12 +100,12 @@ class SalesTransactionManagementTest extends TestCase
             ->assertInertia(fn ($page) => $page->component('admin/salesTransactions/View'));
 
         $this->actingAs($admin)
-            ->put(route('partner.sales-transactions.update', $order), ['status' => 'shipped'])
+            ->put(route('partner.sales-transactions.update', $order), ['status' => 'await'])
             ->assertRedirect();
-        $this->assertSame('shipped', $order->fresh()->status);
+        $this->assertSame('await', $order->fresh()->status);
 
         $this->actingAs($admin)
-            ->put(route('partner.sales-transactions.update', $order), ['status' => 'bogus'])
+            ->put(route('partner.sales-transactions.update', $order), ['status' => 'sent'])
             ->assertSessionHasErrors('status');
     }
 

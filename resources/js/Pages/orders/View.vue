@@ -11,11 +11,11 @@ const props = defineProps({
 
 const statusLabels = {
     pending: 'Pending',
-    process: 'Diproses',
-    sent: 'Dikirim',
-    shipped: 'Dalam Pengiriman',
-    cancelled: 'Dibatalkan',
-    completed: 'Selesai',
+    process: 'Dikemas',
+    await: 'Menunggu Driver',
+    shipped: 'Dikirim',
+    cancelled: 'Dibatalkan Toko',
+    completed: 'Diterima',
 };
 
 const formatDate = (value) => (value ? String(value).slice(0, 10) : '-');
@@ -58,11 +58,20 @@ const payment = props.order.payments?.[0] ?? null;
                             {{ order.order_code }}
                         </h1>
                     </div>
-                    <span
-                        class="rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-bold text-[#005CE6]"
-                    >
-                        {{ statusLabels[order.status] ?? order.status }}
-                    </span>
+                    <div class="flex items-center gap-2">
+                        <Link
+                            v-if="order.payment_status === 'paid'"
+                            :href="route('orders.invoice', order.id)"
+                            class="rounded-lg border border-[#005CE6] bg-white px-3 py-1 text-xs font-bold text-[#005CE6] hover:bg-blue-50"
+                        >
+                            Lihat Invoice
+                        </Link>
+                        <span
+                            class="rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-bold text-[#005CE6]"
+                        >
+                            {{ statusLabels[order.status] ?? order.status }}
+                        </span>
+                    </div>
                 </div>
 
                 <div

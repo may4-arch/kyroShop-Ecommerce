@@ -147,8 +147,8 @@ class OrderHistoryTest extends TestCase
             'quantity' => 2,
         ]);
 
-        $processOrder = Order::create([
-            'order_code' => 'ORD-PROC-2',
+        $awaitOrder = Order::create([
+            'order_code' => 'ORD-AWAIT-2',
             'user_id' => $customer->id,
             'address_id' => $address->id,
             'shipping_id' => $shipping->id,
@@ -157,7 +157,7 @@ class OrderHistoryTest extends TestCase
             'shipping_cost' => 0,
             'total' => 30000,
             'payment_status' => 'paid',
-            'status' => 'process',
+            'status' => 'await',
             'created_at' => now(),
         ]);
 
@@ -167,8 +167,10 @@ class OrderHistoryTest extends TestCase
             ->assertInertia(fn ($page) => $page
                 ->component('orders/Index')
                 ->has('orders', 2)
-                ->where('orders.0.order_code', 'ORD-PROC-2')
+                ->where('orders.0.order_code', 'ORD-AWAIT-2')
+                ->where('orders.0.status', 'await')
                 ->where('orders.1.order_code', 'ORD-COMP-1')
+                ->where('orders.1.status', 'completed')
             );
 
         $this->actingAs($customer)
@@ -184,11 +186,42 @@ class OrderHistoryTest extends TestCase
             ->get(route('orders.show', $completedOrder))
             ->assertForbidden();
 
-        // Non-completed order cannot be marked finished
+        // Paid order can open invoice preview; unpaid order and other user cannot
         $this->actingAs($customer)
-            ->post(route('orders.finish', $processOrder))
+            ->get(route('orders.invoice', $completedOrder))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('orders/Invoice')
+                ->where('order.order_code', 'ORD-COMP-1')
+            );
+
+        $pendingOrder = Order::create([
+            'order_code' => 'ORD-PEND-3',
+            'user_id' => $customer->id,
+            'address_id' => $address->id,
+            'shipping_id' => $shipping->id,
+            'subtotal' => 30000,
+            'discount' => 0,
+            'shipping_cost' => 0,
+            'total' => 30000,
+            'payment_status' => 'pending',
+            'status' => 'pending',
+            'created_at' => now(),
+        ]);
+
+        $this->actingAs($customer)
+            ->get(route('orders.invoice', $pendingOrder))
+            ->assertForbidden();
+
+        $this->actingAs($otherUser)
+            ->get(route('orders.invoice', $completedOrder))
+            ->assertForbidden();
+
+        // Non-completed order (await = Menunggu Driver) cannot be marked finished
+        $this->actingAs($customer)
+            ->post(route('orders.finish', $awaitOrder))
             ->assertRedirect();
-        $this->assertNull($processOrder->fresh()->finished_at);
+        $this->assertNull($awaitOrder->fresh()->finished_at);
 
         // Completed order can be marked finished -> unlocks Beli Lagi
         $this->actingAs($customer)
