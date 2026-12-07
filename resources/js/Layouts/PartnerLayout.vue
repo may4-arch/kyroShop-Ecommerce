@@ -23,7 +23,6 @@ const sidebarGroups = [
             { key: 'categories', label: 'Categories', routeName: 'partner.categories.index' },
             { key: 'product', label: 'Product', routeName: 'partner.products.index' },
             { key: 'shipping', label: 'Shipping', routeName: 'partner.shipping.index' },
-            { key: 'location', label: 'Location', routeName: 'partner.locations.index' },
         ],
     },
     {

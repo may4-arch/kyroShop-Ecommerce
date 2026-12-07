@@ -167,7 +167,7 @@ const submit = () => {
                             for="image"
                             class="block text-xs font-semibold text-slate-700"
                         >
-                            Ganti Gambar (Opsional)
+                            Ganti Gambar (Opsional, Maks. 7 MB)
                         </label>
                         <input
                             id="image"

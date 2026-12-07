@@ -51,6 +51,8 @@ class RegisteredUserController extends Controller
                 'phone' => $validated['address_phone'],
                 'address' => $validated['address'],
                 'postal_code' => $validated['postal_code'] ?? null,
+                'latitude' => $validated['latitude'] ?? null,
+                'longitude' => $validated['longitude'] ?? null,
             ]);
 
             return $user;

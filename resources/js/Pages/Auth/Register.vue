@@ -1,6 +1,7 @@
 <script setup>
 import Checkbox from '@/Components/Checkbox.vue';
 import InputError from '@/Components/InputError.vue';
+import MapPicker from '@/Components/MapPicker.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
 
@@ -27,6 +28,8 @@ const form = useForm({
     address_phone: '',
     address: '',
     postal_code: '',
+    latitude: null,
+    longitude: null,
 });
 
 const sameAsAccount = ref(true);
@@ -50,8 +53,29 @@ const filteredCities = computed(() => {
 });
 
 watch(selectedProvince, () => {
-    form.location_id = '';
+    if (
+        !filteredCities.value.some(
+            (loc) => String(loc.id) === String(form.location_id),
+        )
+    ) {
+        form.location_id = '';
+    }
 });
+
+const onMapSelect = (picked) => {
+    form.latitude = picked.latitude;
+    form.longitude = picked.longitude;
+    if (picked.address) {
+        form.address = picked.address;
+    }
+    if (picked.postalCode) {
+        form.postal_code = picked.postalCode;
+    }
+    if (picked.matchedLocation) {
+        selectedProvince.value = picked.matchedLocation.province;
+        form.location_id = picked.matchedLocation.id;
+    }
+};
 
 watch(
     () => [form.name, form.phone, sameAsAccount.value],
@@ -771,6 +795,18 @@ const handleGoogleRegister = () => {
                             <InputError
                                 class="mt-1.5"
                                 :message="form.errors.address_phone"
+                            />
+                        </div>
+
+                        <div class="sm:col-span-2">
+                            <label
+                                class="mb-1.5 block text-xs font-semibold text-gray-600"
+                            >
+                                Pin Lokasi di Peta (Opsional)
+                            </label>
+                            <MapPicker
+                                :locations="locations"
+                                @select="onMapSelect"
                             />
                         </div>
 

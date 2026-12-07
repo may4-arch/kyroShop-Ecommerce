@@ -1,6 +1,7 @@
 <script setup>
 import Checkbox from '@/Components/Checkbox.vue';
 import InputError from '@/Components/InputError.vue';
+import MapPicker from '@/Components/MapPicker.vue';
 import { formatIdr } from '@/utils/currency';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { computed, onMounted, ref, watch } from 'vue';
@@ -69,7 +70,37 @@ watch(
     },
 );
 
-const selectedShippingId = ref(props.shippingMethods[0]?.id ?? null);
+const selectedAddress = computed(() =>
+    props.addresses.find((addr) => addr.id === selectedAddressId.value) ?? null,
+);
+
+const getDefaultShippingId = (address) => {
+    const methods = props.shippingMethods ?? [];
+    if (!methods.length) {
+        return null;
+    }
+
+    const isBogor = String(address?.location?.city ?? '')
+        .toLowerCase()
+        .includes('bogor');
+    const lalamove = methods.find((m) =>
+        String(m.name ?? '').toLowerCase().includes('lalamove'),
+    );
+
+    if (isBogor && lalamove) {
+        return lalamove.id;
+    }
+
+    const regular = methods.find(
+        (m) => !String(m.name ?? '').toLowerCase().includes('lalamove'),
+    );
+    return (regular ?? methods[0]).id;
+};
+
+const selectedShippingId = ref(getDefaultShippingId(selectedAddress.value));
+watch(selectedAddress, (nextAddress) => {
+    selectedShippingId.value = getDefaultShippingId(nextAddress);
+});
 const useInsurance = ref(false);
 const note = ref('');
 const showNoteInput = ref(false);
@@ -84,10 +115,6 @@ const paymentError = ref('');
 const isProcessingPayment = ref(false);
 const cachedSnapSession = ref(null);
 const completedOrder = ref(null);
-
-const selectedAddress = computed(() =>
-    props.addresses.find((addr) => addr.id === selectedAddressId.value) ?? null,
-);
 
 const selectedShipping = computed(() =>
     props.shippingMethods.find((s) => s.id === selectedShippingId.value) ?? null,
@@ -344,6 +371,8 @@ const addressForm = useForm({
     phone: '',
     address: '',
     postal_code: '',
+    latitude: null,
+    longitude: null,
 });
 
 const provinces = computed(() => [
@@ -357,8 +386,29 @@ const filteredCities = computed(() =>
 );
 
 watch(selectedProvince, () => {
-    addressForm.location_id = '';
+    if (
+        !filteredCities.value.some(
+            (loc) => String(loc.id) === String(addressForm.location_id),
+        )
+    ) {
+        addressForm.location_id = '';
+    }
 });
+
+const onMapSelect = (picked) => {
+    addressForm.latitude = picked.latitude;
+    addressForm.longitude = picked.longitude;
+    if (picked.address) {
+        addressForm.address = picked.address;
+    }
+    if (picked.postalCode) {
+        addressForm.postal_code = picked.postalCode;
+    }
+    if (picked.matchedLocation) {
+        selectedProvince.value = picked.matchedLocation.province;
+        addressForm.location_id = picked.matchedLocation.id;
+    }
+};
 
 const submitNewAddress = () => {
     addressForm.post(route('checkout.addresses.store'), {
@@ -1103,6 +1153,16 @@ const handlePayNow = async () => {
                     @submit.prevent="submitNewAddress"
                     class="mt-4 space-y-3"
                 >
+                    <div>
+                        <label class="mb-1 block text-xs font-semibold text-gray-600">
+                            Pin Lokasi di Peta (Opsional)
+                        </label>
+                        <MapPicker
+                            :locations="locations"
+                            @select="onMapSelect"
+                        />
+                    </div>
+
                     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         <div>
                             <label class="block text-xs font-semibold text-gray-600">

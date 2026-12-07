@@ -29,7 +29,7 @@ class UpdateProductRequest extends FormRequest
             'price' => ['required', 'numeric', 'min:0', 'max:9999999999.99'],
             'sales_price' => ['required', 'numeric', 'min:0', 'max:9999999999.99'],
             'stock' => ['required', 'integer', 'min:0'],
-            'image' => ['nullable', 'image', 'max:2048'],
+            'image' => ['nullable', 'image', 'max:7168'],
         ];
     }
 }

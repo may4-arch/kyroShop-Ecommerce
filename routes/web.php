@@ -3,7 +3,6 @@
 use App\Http\Controllers\Admin\AddStockController;
 use App\Http\Controllers\Admin\CategoriesProductController;
 use App\Http\Controllers\Admin\DashboardPartnerController;
-use App\Http\Controllers\Admin\LocationController;
 use App\Http\Controllers\Admin\PartnerAuthController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ProductVoucherController;
@@ -15,6 +14,7 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductCatalogController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\UserAddressController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [ProductCatalogController::class, 'index'])->name('welcome');
@@ -27,6 +27,10 @@ Route::get('/beranda', [ProductCatalogController::class, 'beranda'])
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+
+    Route::resource('addresses', UserAddressController::class)
+        ->only(['index', 'store', 'update', 'destroy'])
+        ->names('addresses');
 
     Route::resource('cart', CartItemController::class)
         ->only(['index', 'store', 'update', 'destroy'])
@@ -69,10 +73,6 @@ Route::middleware('admin')->group(function () {
         ->only(['index', 'store', 'edit', 'update', 'destroy'])
         ->parameters(['shipping' => 'shipping'])
         ->names('partner.shipping');
-
-    Route::resource('admin/locations', LocationController::class)
-        ->except(['show'])
-        ->names('partner.locations');
 
     Route::resource('admin/vouchers', VoucherController::class)
         ->except(['show'])

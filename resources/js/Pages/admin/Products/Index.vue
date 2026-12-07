@@ -74,7 +74,7 @@ const deleteProduct = (id) => {
                     <select
                         v-model="categoryId"
                         @change="applyFilters"
-                        class="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-700 focus:border-[#0EA5E9] focus:outline-none focus:ring-1 focus:ring-[#0EA5E9]"
+                        class="rounded-md border border-slate-300 bg-white py-1.5 pl-3 pr-8 text-xs text-slate-700 focus:border-[#0EA5E9] focus:outline-none focus:ring-1 focus:ring-[#0EA5E9]"
                     >
                         <option value="">Semua Kategori</option>
                         <option

@@ -231,12 +231,16 @@ class CheckoutPageTest extends TestCase
                 'phone' => '081234567890',
                 'address' => 'Jl. Raya Ciampea No. 12',
                 'postal_code' => '16620',
+                'latitude' => -6.5971234,
+                'longitude' => 106.8060123,
             ])
             ->assertRedirect();
 
         $this->assertDatabaseHas('user_addresses', [
             'user_id' => $customer->id,
             'recipient_name' => 'Budi Santoso',
+            'latitude' => -6.5971234,
+            'longitude' => 106.8060123,
         ]);
     }
 

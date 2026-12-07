@@ -215,6 +215,9 @@ const getQtyLabel = (promo) => {
                                 <DropdownLink :href="route('profile.edit')">
                                     Profil Saya
                                 </DropdownLink>
+                                <DropdownLink :href="route('addresses.index')">
+                                    Lokasi Terdaftar
+                                </DropdownLink>
                                 <DropdownLink
                                     :href="route('logout')"
                                     method="post"

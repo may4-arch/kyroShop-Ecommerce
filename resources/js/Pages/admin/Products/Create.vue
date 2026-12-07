@@ -165,7 +165,7 @@ const submit = () => {
                             for="image"
                             class="block text-xs font-semibold text-slate-700"
                         >
-                            Gambar Produk (Opsional)
+                            Gambar Produk (Opsional, Maks. 7 MB)
                         </label>
                         <input
                             id="image"
