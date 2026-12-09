@@ -40,6 +40,26 @@ class Product extends Model
     }
 
     /**
+     * Get the order line items for this product.
+     *
+     * @return HasMany<OrderItem, $this>
+     */
+    public function orderItems(): HasMany
+    {
+        return $this->hasMany(OrderItem::class, 'product_id');
+    }
+
+    /**
+     * Get the product reviews submitted by customers.
+     *
+     * @return HasMany<ReviewProduct, $this>
+     */
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(ReviewProduct::class, 'id_product');
+    }
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>

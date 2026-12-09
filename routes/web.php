@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AddStockController;
 use App\Http\Controllers\Admin\CategoriesProductController;
 use App\Http\Controllers\Admin\DashboardPartnerController;
+use App\Http\Controllers\Admin\LocationMarketController;
 use App\Http\Controllers\Admin\PartnerAuthController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ProductVoucherController;
@@ -14,6 +15,7 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductCatalogController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ReviewProductController;
 use App\Http\Controllers\UserAddressController;
 use Illuminate\Support\Facades\Route;
 
@@ -47,6 +49,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/orders/{order}/invoice', [OrderController::class, 'invoice'])->name('orders.invoice');
     Route::post('/orders/{order}/finish', [OrderController::class, 'finish'])->name('orders.finish');
     Route::post('/orders/{order}/buy-again', [OrderController::class, 'buyAgain'])->name('orders.buy-again');
+    Route::get('/orders/{order}/review', [ReviewProductController::class, 'create'])->name('orders.reviews.create');
+    Route::post('/orders/{order}/review', [ReviewProductController::class, 'store'])->name('orders.reviews.store');
 });
 
 // Admin / Partner Authentication & Dashboard
@@ -73,6 +77,11 @@ Route::middleware('admin')->group(function () {
         ->only(['index', 'store', 'edit', 'update', 'destroy'])
         ->parameters(['shipping' => 'shipping'])
         ->names('partner.shipping');
+
+    Route::resource('admin/location_market', LocationMarketController::class)
+        ->only(['index', 'store', 'edit', 'update', 'destroy'])
+        ->parameters(['location_market' => 'location_market'])
+        ->names('partner.location-market');
 
     Route::resource('admin/vouchers', VoucherController::class)
         ->except(['show'])

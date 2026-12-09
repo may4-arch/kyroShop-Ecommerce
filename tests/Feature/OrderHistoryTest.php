@@ -102,6 +102,18 @@ class OrderHistoryTest extends TestCase
                 $table->timestamp('created_at')->nullable();
             });
         }
+
+        if (! Schema::hasTable('review_products')) {
+            Schema::create('review_products', function (Blueprint $table) {
+                $table->id();
+                $table->foreignId('id_order')->constrained('orders')->cascadeOnDelete();
+                $table->foreignId('id_product')->constrained('products')->cascadeOnDelete();
+                $table->unsignedTinyInteger('rate');
+                $table->text('description');
+                $table->timestamp('created_at')->useCurrent();
+                $table->unique(['id_order', 'id_product']);
+            });
+        }
     }
 
     public function test_customer_can_list_view_finish_completed_order_and_buy_again(): void
@@ -239,5 +251,115 @@ class OrderHistoryTest extends TestCase
             'product_id' => $product->id,
             'quantity' => 2,
         ]);
+
+        // Cancelled & pending orders should NOT count toward sold_count
+        $cancelledOrder = Order::create([
+            'order_code' => 'ORD-CANC-4',
+            'user_id' => $customer->id,
+            'address_id' => $address->id,
+            'shipping_id' => $shipping->id,
+            'subtotal' => 90000,
+            'discount' => 0,
+            'shipping_cost' => 0,
+            'total' => 90000,
+            'payment_status' => 'paid',
+            'status' => 'cancelled',
+            'created_at' => now(),
+        ]);
+        OrderItem::create([
+            'order_id' => $cancelledOrder->id,
+            'product_id' => $product->id,
+            'price' => 30000,
+            'quantity' => 3,
+        ]);
+
+        // Welcome, Beranda, and ProductDetail only show sold_count = 2 (from $completedOrder)
+        $this->get('/')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->where('products.0.sold_count', 2));
+
+        $this->actingAs($customer)
+            ->get(route('beranda'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->where('products.0.sold_count', 2));
+
+        $this->get(route('products.show', $product))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->where('product.sold_count', 2));
+
+        // Non-finished order cannot open review page
+        $this->actingAs($customer)
+            ->get(route('orders.reviews.create', $awaitOrder))
+            ->assertForbidden();
+
+        // Finished order can open Review/Create and submit permanent review
+        $this->actingAs($customer)
+            ->get(route('orders.reviews.create', $completedOrder))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('Review/Create')
+                ->where('order.id', $completedOrder->id)
+                ->has('order.items', 1)
+            );
+
+        $this->actingAs($customer)
+            ->post(route('orders.reviews.store', $completedOrder), [
+                'reviews' => [
+                    [
+                        'id_product' => $product->id,
+                        'rate' => 5,
+                        'description' => 'Lampu sangat terang dan hemat listrik.',
+                    ],
+                ],
+            ])
+            ->assertRedirect(route('orders.index'));
+
+        $this->assertDatabaseHas('review_products', [
+            'id_order' => $completedOrder->id,
+            'id_product' => $product->id,
+            'rate' => 5,
+            'description' => 'Lampu sangat terang dan hemat listrik.',
+        ]);
+
+        // Duplicate submission does not overwrite permanent review
+        $this->actingAs($customer)
+            ->post(route('orders.reviews.store', $completedOrder), [
+                'reviews' => [
+                    [
+                        'id_product' => $product->id,
+                        'rate' => 1,
+                        'description' => 'Diubah',
+                    ],
+                ],
+            ])
+            ->assertRedirect(route('orders.index'));
+
+        $this->assertDatabaseHas('review_products', [
+            'id_order' => $completedOrder->id,
+            'id_product' => $product->id,
+            'rate' => 5,
+        ]);
+
+        // Welcome, Beranda, and ProductDetail reflect real rating & reviews from review_products
+        $this->get('/')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->where('products.0.reviews_avg_rate', 5));
+
+        $this->actingAs($customer)
+            ->get(route('beranda'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->where('products.0.reviews_avg_rate', 5));
+
+        $this->get(route('products.show', $product))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->where('product.reviews_avg_rate', 5)
+                ->where('product.reviews_count', 1)
+                ->has('reviews', 1)
+                ->where('reviews.0.user_name', $customer->name)
+                ->where('reviews.0.quantity', 2)
+                ->where('reviews.0.rate', 5)
+                ->where('reviews.0.description', 'Lampu sangat terang dan hemat listrik.')
+            );
     }
 }

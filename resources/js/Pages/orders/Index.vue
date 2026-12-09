@@ -206,14 +206,21 @@ const buyAgain = (orderId) => {
                                 >
                                     Selesai
                                 </button>
-                                <button
-                                    v-else
-                                    type="button"
-                                    @click="buyAgain(order.id)"
-                                    class="rounded-lg border border-[#005CE6] bg-white px-4 py-2 text-xs font-bold text-[#005CE6] hover:bg-blue-50 focus:outline-none"
-                                >
-                                    Beli Lagi
-                                </button>
+                                <template v-else>
+                                    <Link
+                                        :href="route('orders.reviews.create', order.id)"
+                                        class="rounded-lg bg-[#005CE6] px-4 py-2 text-xs font-bold text-white hover:bg-[#004CC2]"
+                                    >
+                                        Beri Ulasan
+                                    </Link>
+                                    <button
+                                        type="button"
+                                        @click="buyAgain(order.id)"
+                                        class="rounded-lg border border-[#005CE6] bg-white px-4 py-2 text-xs font-bold text-[#005CE6] hover:bg-blue-50 focus:outline-none"
+                                    >
+                                        Beli Lagi
+                                    </button>
+                                </template>
                             </template>
                         </div>
                     </div>

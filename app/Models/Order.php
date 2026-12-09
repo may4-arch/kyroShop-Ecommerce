@@ -84,6 +84,14 @@ class Order extends Model
     }
 
     /**
+     * @return HasMany<ReviewProduct, $this>
+     */
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(ReviewProduct::class, 'id_order');
+    }
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array

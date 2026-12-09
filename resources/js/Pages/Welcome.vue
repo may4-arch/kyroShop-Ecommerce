@@ -24,6 +24,10 @@ const props = defineProps({
         type: String,
         default: '',
     },
+    mainStoreLocation: {
+        type: String,
+        default: '',
+    },
 });
 
 const selectedCategoryId = ref('all');
@@ -94,19 +98,19 @@ const getQtyLabel = (promo) => {
 
         <!-- Header Customer: Logo + Search + Keranjang, Pesanan & Profil + Lokasi Toko -->
         <header class="sticky top-0 z-20 border-b border-gray-200 bg-white">
-            <div class="mx-auto max-w-7xl px-4 py-2 sm:px-6">
-                <div class="flex items-center gap-3 sm:gap-4">
+            <div class="mx-auto max-w-7xl px-3 py-2 sm:px-6">
+                <div class="flex flex-wrap items-center justify-between gap-2.5 sm:flex-nowrap sm:gap-4">
                     <!-- Brand Logo -->
                     <Link :href="route('welcome')" class="shrink-0">
                         <img
                             src="/images/LOGO_KYROPEDIA_nobg.png"
                             alt="kyroPedia"
-                            class="h-16 w-auto object-contain sm:h-20"
+                            class="h-11 w-auto object-contain sm:h-16 md:h-20"
                         />
                     </Link>
 
                     <!-- Search Input -->
-                    <div class="relative flex-1">
+                    <div class="relative order-last w-full sm:order-none sm:flex-1">
                         <span
                             class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-gray-400"
                         >
@@ -133,17 +137,17 @@ const getQtyLabel = (promo) => {
                     </div>
 
                     <!-- Guest: Masuk & Daftar -->
-                    <div v-if="canLogin" class="flex shrink-0 items-center gap-2.5">
+                    <div v-if="canLogin" class="flex shrink-0 items-center gap-2">
                         <Link
                             :href="route('login')"
-                            class="rounded-lg border border-[#005CE6] bg-white px-4 py-2 text-sm font-bold text-[#005CE6] hover:bg-blue-50"
+                            class="rounded-lg border border-[#005CE6] bg-white px-3 py-1.5 text-xs font-bold text-[#005CE6] hover:bg-blue-50 sm:px-4 sm:py-2 sm:text-sm"
                         >
                             Masuk
                         </Link>
                         <Link
                             v-if="canRegister"
                             :href="route('register')"
-                            class="rounded-lg bg-[#005CE6] px-4 py-2 text-sm font-bold text-white hover:bg-[#004CC2]"
+                            class="rounded-lg bg-[#005CE6] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#004CC2] sm:px-4 sm:py-2 sm:text-sm"
                         >
                             Daftar
                         </Link>
@@ -168,18 +172,20 @@ const getQtyLabel = (promo) => {
                             <circle cx="12" cy="10" r="3" />
                         </svg>
                         <span>Lokasi Toko</span>
-                        <span class="font-bold text-gray-800">Bogor</span>
+                        <span class="font-bold text-gray-800">
+                            {{ mainStoreLocation || 'Bogor' }}
+                        </span>
                     </div>
                 </div>
             </div>
         </header>
 
         <!-- Main Content -->
-        <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+        <main class="mx-auto max-w-7xl px-3 py-4 sm:px-6 sm:py-6">
             <!-- Category Tabs -->
             <nav
                 aria-label="Kategori Produk Listrik"
-                class="mb-6 flex items-center gap-6 overflow-x-auto border-b border-gray-100 pb-2"
+                class="mb-4 flex items-center gap-4 overflow-x-auto border-b border-gray-100 pb-2 sm:mb-6 sm:gap-6"
             >
                 <button
                     type="button"
@@ -212,7 +218,7 @@ const getQtyLabel = (promo) => {
             <!-- Product Grid -->
             <div
                 v-if="filteredProducts.length > 0"
-                class="grid grid-cols-2 gap-3.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6"
+                class="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3.5 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6"
             >
                 <Link
                     v-for="product in filteredProducts"
@@ -324,14 +330,18 @@ const getQtyLabel = (promo) => {
                         >
                             <div class="flex items-center gap-1">
                                 <div
-                                    class="flex items-center text-[11px] leading-none text-amber-400"
-                                    aria-label="Rating 0 dari 5"
+                                    class="flex items-center text-sm leading-none text-amber-400"
+                                    aria-label="Rating produk"
                                 >
                                     <span>★</span>
                                 </div>
-                                <span class="font-medium text-gray-700">0.0</span>
+                                <span class="font-medium text-gray-700">
+                                    {{ Number(product.reviews_avg_rate ?? 0).toFixed(1) }}
+                                </span>
                                 <span>·</span>
-                                <span class="truncate">0 terjual</span>
+                                <span class="truncate">
+                                    {{ Number(product.sold_count ?? 0) }} terjual
+                                </span>
                             </div>
 
                             <p class="text-[10px] text-gray-400">

@@ -18,6 +18,14 @@ const props = defineProps({
         type: Object,
         required: true,
     },
+    reviews: {
+        type: Array,
+        default: () => [],
+    },
+    storePhone: {
+        type: String,
+        default: '',
+    },
 });
 
 const page = usePage();
@@ -168,10 +176,55 @@ const handleCheckout = () => {
     });
 };
 
-const handleCustomerAction = () => {
+const shareCopied = ref(false);
+
+const normalizeWhatsappPhone = (raw) => {
+    const digits = String(raw ?? '').replace(/\D+/g, '');
+    if (!digits) {
+        return '';
+    }
+    return digits.startsWith('0') ? `62${digits.slice(1)}` : digits;
+};
+
+const handleChat = () => {
     if (!isAuthenticated.value) {
         router.visit(route('login'));
+        return;
     }
+
+    const waPhone = normalizeWhatsappPhone(props.storePhone);
+    if (!waPhone) {
+        return;
+    }
+
+    const text = encodeURIComponent(
+        `Halo kak, saya mau tanya produk ${props.product.name}`,
+    );
+    window.open(`https://wa.me/${waPhone}?text=${text}`, '_blank', 'noopener');
+};
+
+const handleShare = async () => {
+    if (!isAuthenticated.value) {
+        router.visit(route('login'));
+        return;
+    }
+
+    const url = window.location.href;
+    if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url);
+    } else {
+        const input = document.createElement('input');
+        input.value = url;
+        document.body.appendChild(input);
+        input.select();
+        document.execCommand('copy');
+        document.body.removeChild(input);
+    }
+
+    shareCopied.value = true;
+    setTimeout(() => {
+        shareCopied.value = false;
+    }, 2000);
 };
 </script>
 
@@ -420,13 +473,20 @@ const handleCustomerAction = () => {
 
                     <div class="mt-2 flex flex-wrap items-center gap-2 text-xs text-gray-600">
                         <span>
-                            Terjual <strong class="font-semibold text-gray-800">0</strong>
+                            Terjual
+                            <strong class="font-semibold text-gray-800">
+                                {{ Number(product.sold_count ?? 0) }}
+                            </strong>
                         </span>
                         <span>·</span>
                         <span class="inline-flex items-center gap-1">
-                            <span class="text-amber-400">★</span>
-                            <strong class="font-semibold text-gray-800">0.0</strong>
-                            <span class="text-gray-400">(0 rating)</span>
+                            <span class="text-base leading-none text-amber-400">★</span>
+                            <strong class="font-semibold text-gray-800">
+                                {{ Number(product.reviews_avg_rate ?? 0).toFixed(1) }}
+                            </strong>
+                            <span class="text-gray-400">
+                                ({{ Number(product.reviews_count ?? 0) }} rating)
+                            </span>
                         </span>
                     </div>
 
@@ -658,7 +718,7 @@ const handleCustomerAction = () => {
                             >
                                 <button
                                     type="button"
-                                    @click="handleCustomerAction"
+                                    @click="handleChat"
                                     class="flex items-center justify-center gap-1.5 py-1 focus:outline-none"
                                 >
                                     <svg
@@ -680,7 +740,7 @@ const handleCustomerAction = () => {
 
                                 <button
                                     type="button"
-                                    @click="handleCustomerAction"
+                                    @click="handleShare"
                                     class="flex items-center justify-center gap-1.5 py-1 focus:outline-none"
                                 >
                                     <svg
@@ -699,10 +759,62 @@ const handleCustomerAction = () => {
                                         <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
                                         <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
                                     </svg>
-                                    <span>Share</span>
+                                    <span>{{ shareCopied ? 'Tersalin!' : 'Share' }}</span>
                                 </button>
                             </div>
                         </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Penilaian Produk -->
+            <div class="mt-10 border-t border-gray-200 pt-7">
+                <h2 class="text-base font-bold text-gray-900">
+                    Penilaian Produk ({{ reviews.length }})
+                </h2>
+
+                <div
+                    v-if="reviews.length === 0"
+                    class="mt-4 rounded-xl border border-gray-200 bg-gray-50 py-8 text-center text-xs text-gray-500"
+                >
+                    Belum ada ulasan untuk produk ini.
+                </div>
+
+                <div v-else class="mt-4 space-y-3">
+                    <div
+                        v-for="review in reviews"
+                        :key="review.id"
+                        class="rounded-xl border border-gray-200 bg-white p-4"
+                    >
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 text-xs">
+                                <span class="font-bold text-gray-900">
+                                    {{ review.user_name }}
+                                </span>
+                                <span class="text-gray-400">·</span>
+                                <span class="text-gray-500">
+                                    Qty terbeli: {{ review.quantity ?? 1 }}
+                                </span>
+                            </div>
+
+                            <div class="flex items-center gap-0.5 text-base leading-none">
+                                <span
+                                    v-for="star in 5"
+                                    :key="star"
+                                    :class="
+                                        star <= Number(review.rate)
+                                            ? 'text-amber-400'
+                                            : 'text-gray-300'
+                                    "
+                                >
+                                    ★
+                                </span>
+                            </div>
+                        </div>
+
+                        <p class="mt-2 whitespace-pre-line text-xs leading-relaxed text-gray-700">
+                            {{ review.description }}
+                        </p>
                     </div>
                 </div>
             </div>
