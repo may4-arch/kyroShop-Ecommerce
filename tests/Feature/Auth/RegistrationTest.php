@@ -5,6 +5,7 @@ namespace Tests\Feature\Auth;
 use App\Models\Location;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class RegistrationTest extends TestCase
@@ -107,5 +108,57 @@ class RegistrationTest extends TestCase
         $response->assertSessionHasErrors(['phone']);
         $this->assertGuest();
         $this->assertDatabaseCount('user_addresses', 0);
+    }
+
+    public function test_new_user_with_google_redirects_to_prefilled_register_and_completes_address(): void
+    {
+        config()->set('services.google.client_id', 'google-client-id');
+        config()->set('services.google.client_secret', 'google-client-secret');
+        $location = Location::factory()->create();
+
+        Http::fake([
+            'https://oauth2.googleapis.com/token' => Http::response(['access_token' => 'fake-token']),
+            'https://www.googleapis.com/oauth2/v3/userinfo' => Http::response([
+                'sub' => 'google-sub-new',
+                'name' => 'Siti Google',
+                'email' => 'siti.google@example.com',
+            ]),
+        ]);
+
+        $this->get(route('auth.google.redirect', ['mode' => 'register']))->assertRedirect();
+        $state = session('google_oauth_state');
+
+        $this->get(route('auth.google.callback', ['state' => $state, 'code' => 'auth-code']))
+            ->assertRedirect(route('register'));
+
+        $this->get(route('register'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('Auth/Register')
+                ->where('googleProfile.google_id', 'google-sub-new')
+                ->where('googleProfile.name', 'Siti Google')
+                ->where('googleProfile.email', 'siti.google@example.com')
+            );
+
+        $this->post('/register', [
+            'name' => 'Siti Google',
+            'email' => 'siti.google@example.com',
+            'phone' => '081299998888',
+            'location_id' => $location->id,
+            'recipient_name' => 'Siti Google',
+            'address_phone' => '081299998888',
+            'address' => 'Jl. Pajajaran No. 77',
+            'postal_code' => '16143',
+        ])->assertRedirect(route('beranda', absolute: false));
+
+        $this->assertAuthenticated();
+        $this->assertDatabaseHas('users', [
+            'email' => 'siti.google@example.com',
+            'google_id' => 'google-sub-new',
+        ]);
+        $this->assertDatabaseHas('user_addresses', [
+            'recipient_name' => 'Siti Google',
+            'address' => 'Jl. Pajajaran No. 77',
+        ]);
     }
 }

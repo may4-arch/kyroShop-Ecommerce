@@ -34,12 +34,21 @@ const payment = props.order.payments?.[0] ?? null;
                     <h2 class="text-sm font-bold text-slate-900">
                         {{ order.order_code }}
                     </h2>
-                    <Link
-                        :href="route('partner.sales-transactions.index')"
-                        class="text-xs font-semibold text-[#0284C7]"
-                    >
-                        Kembali
-                    </Link>
+                    <div class="flex items-center gap-3">
+                        <Link
+                            v-if="order.payment_status === 'paid'"
+                            :href="route('partner.sales-transactions.invoice', order.id)"
+                            class="rounded border border-[#0EA5E9] bg-white px-3 py-1 text-xs font-semibold text-[#0284C7]"
+                        >
+                            Lihat Invoice
+                        </Link>
+                        <Link
+                            :href="route('partner.sales-transactions.index')"
+                            class="text-xs font-semibold text-[#0284C7]"
+                        >
+                            Kembali
+                        </Link>
+                    </div>
                 </div>
 
                 <div class="grid grid-cols-1 gap-4 p-5 text-xs sm:grid-cols-2">

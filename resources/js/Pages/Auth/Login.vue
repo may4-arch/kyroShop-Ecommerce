@@ -30,7 +30,8 @@ const submit = () => {
 };
 
 const handleGoogleLogin = () => {
-    googleNotice.value = 'Login dengan Google akan segera tersedia.';
+    googleNotice.value = '';
+    window.location.href = route('auth.google.redirect', { mode: 'login' });
 };
 </script>
 

@@ -105,6 +105,31 @@ class SalesTransactionManagementTest extends TestCase
         $this->assertSame('await', $order->fresh()->status);
 
         $this->actingAs($admin)
+            ->get(route('partner.sales-transactions.invoice', $order))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('admin/salesTransactions/Invoice')
+                ->where('order.id', $order->id)
+                ->where('order.status', 'await')
+            );
+
+        $this->actingAs($admin)
+            ->put(route('partner.sales-transactions.update', $order), ['status' => 'shipped'])
+            ->assertRedirect();
+
+        $this->actingAs($admin)
+            ->get(route('partner.sales-transactions.invoice', $order))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->where('order.status', 'shipped'));
+
+        $unpaidOrder = $this->makeOrder(User::factory()->create(['name' => 'Siti']), 'ORD-2');
+        $unpaidOrder->update(['payment_status' => 'pending']);
+
+        $this->actingAs($admin)
+            ->get(route('partner.sales-transactions.invoice', $unpaidOrder))
+            ->assertForbidden();
+
+        $this->actingAs($admin)
             ->put(route('partner.sales-transactions.update', $order), ['status' => 'sent'])
             ->assertSessionHasErrors('status');
     }
@@ -112,9 +137,14 @@ class SalesTransactionManagementTest extends TestCase
     public function test_customer_cannot_access_sales_transactions(): void
     {
         $customer = User::factory()->create(['role' => 'customer']);
+        $order = $this->makeOrder($customer, 'ORD-CUST-1');
 
         $this->actingAs($customer)
             ->get(route('partner.sales-transactions.index'))
+            ->assertForbidden();
+
+        $this->actingAs($customer)
+            ->get(route('partner.sales-transactions.invoice', $order))
             ->assertForbidden();
     }
 }

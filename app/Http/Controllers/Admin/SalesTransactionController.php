@@ -52,18 +52,21 @@ class SalesTransactionController extends Controller
      */
     public function show(Order $order): Response
     {
-        $order->load([
-            'user:id,name,email,phone',
-            'address.location:id,province,city',
-            'shippingMethod:id,name',
-            'voucher:id,code',
-            'items.product:id,name',
-            'payments',
-        ]);
-
         return Inertia::render('admin/salesTransactions/View', [
-            'order' => $order,
+            'order' => $this->loadOrderDetail($order),
             'statuses' => self::STATUSES,
+        ]);
+    }
+
+    /**
+     * Display the A4 invoice preview for a paid transaction.
+     */
+    public function invoice(Order $order): Response
+    {
+        abort_unless($order->payment_status === 'paid', 403);
+
+        return Inertia::render('admin/salesTransactions/Invoice', [
+            'order' => $this->loadOrderDetail($order),
         ]);
     }
 
@@ -79,5 +82,20 @@ class SalesTransactionController extends Controller
         $order->update($validated);
 
         return back();
+    }
+
+    /**
+     * Load relations needed for transaction detail and invoice views.
+     */
+    private function loadOrderDetail(Order $order): Order
+    {
+        return $order->load([
+            'user:id,name,email,phone',
+            'address.location:id,province,city',
+            'shippingMethod:id,name',
+            'voucher:id,code',
+            'items.product:id,name',
+            'payments',
+        ]);
     }
 }

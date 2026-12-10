@@ -101,6 +101,8 @@ Route::middleware('admin')->group(function () {
         ->only(['index', 'show', 'update'])
         ->parameters(['sales-transactions' => 'order'])
         ->names('partner.sales-transactions');
+    Route::get('admin/sales-transactions/{order}/invoice', [SalesTransactionController::class, 'invoice'])
+        ->name('partner.sales-transactions.invoice');
 });
 
 require __DIR__.'/auth.php';

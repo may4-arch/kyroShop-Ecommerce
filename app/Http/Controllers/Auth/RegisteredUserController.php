@@ -11,6 +11,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -26,6 +27,8 @@ class RegisteredUserController extends Controller
                 ->orderBy('province')
                 ->orderBy('city')
                 ->get(['id', 'province', 'city']),
+            'googleProfile' => session('google_register'),
+            'status' => session('status'),
         ]);
     }
 
@@ -35,14 +38,24 @@ class RegisteredUserController extends Controller
     public function store(RegisterRequest $request): RedirectResponse
     {
         $validated = $request->validated();
+        $googleProfile = $request->session()->get('google_register');
+        $isGoogle = is_array($googleProfile)
+            && ! empty($googleProfile['google_id'])
+            && Str::lower((string) ($googleProfile['email'] ?? '')) === $validated['email'];
 
-        $user = DB::transaction(function () use ($validated): User {
+        $user = DB::transaction(function () use ($validated, $googleProfile, $isGoogle): User {
             $user = User::create([
                 'name' => $validated['name'],
                 'email' => $validated['email'],
+                'google_id' => $isGoogle ? (string) $googleProfile['google_id'] : null,
+                'email_verified_at' => $isGoogle ? now() : null,
                 'phone' => $validated['phone'],
                 'role' => 'customer',
-                'password' => Hash::make($validated['password']),
+                'password' => Hash::make(
+                    $isGoogle && empty($validated['password'])
+                        ? Str::random(32)
+                        : (string) $validated['password'],
+                ),
             ]);
 
             $user->addresses()->create([
@@ -57,6 +70,8 @@ class RegisteredUserController extends Controller
 
             return $user;
         });
+
+        $request->session()->forget('google_register');
 
         event(new Registered($user));
 

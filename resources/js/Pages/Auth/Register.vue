@@ -10,21 +10,29 @@ const props = defineProps({
         type: Array,
         default: () => [],
     },
+    googleProfile: {
+        type: Object,
+        default: null,
+    },
+    status: {
+        type: String,
+        default: '',
+    },
 });
 
-const step = ref(1);
+const step = ref(props.googleProfile ? 2 : 1);
 const initialContact = ref('');
 const initialError = ref('');
-const startedWith = ref(''); // 'email' | 'phone'
+const startedWith = ref(props.googleProfile ? 'google' : ''); // 'email' | 'phone' | 'google'
 
 const form = useForm({
-    name: '',
-    email: '',
+    name: props.googleProfile?.name ?? '',
+    email: props.googleProfile?.email ?? '',
     phone: '',
     password: '',
     password_confirmation: '',
     location_id: '',
-    recipient_name: '',
+    recipient_name: props.googleProfile?.name ?? '',
     address_phone: '',
     address: '',
     postal_code: '',
@@ -141,7 +149,8 @@ const submit = () => {
 };
 
 const handleGoogleRegister = () => {
-    googleNotice.value = 'Daftar dengan Google akan segera tersedia.';
+    googleNotice.value = '';
+    window.location.href = route('auth.google.redirect', { mode: 'register' });
 };
 </script>
 
@@ -394,10 +403,10 @@ const handleGoogleRegister = () => {
                 </button>
 
                 <p
-                    v-if="googleNotice"
-                    class="mt-2.5 text-center text-xs text-gray-500"
+                    v-if="googleNotice || status"
+                    class="mt-2.5 text-center text-xs text-rose-600"
                 >
-                    {{ googleNotice }}
+                    {{ googleNotice || status }}
                 </p>
             </div>
         </div>
@@ -509,13 +518,17 @@ const handleGoogleRegister = () => {
                                 type="email"
                                 required
                                 :readonly="
-                                    startedWith === 'email' && !form.errors.email
+                                    (startedWith === 'email' ||
+                                        startedWith === 'google') &&
+                                    !form.errors.email
                                 "
                                 autocomplete="email"
                                 placeholder="nama@email.com"
                                 class="mt-1.5 block w-full rounded-lg border border-gray-300 px-3.5 py-2.5 text-sm text-gray-800 placeholder-gray-400 focus:border-[#005CE6] focus:outline-none focus:ring-1 focus:ring-[#005CE6]"
                                 :class="
-                                    startedWith === 'email' && !form.errors.email
+                                    (startedWith === 'email' ||
+                                        startedWith === 'google') &&
+                                    !form.errors.email
                                         ? 'bg-blue-50/60 font-medium text-gray-700'
                                         : 'bg-white'
                                 "
@@ -560,7 +573,7 @@ const handleGoogleRegister = () => {
                             <InputError class="mt-1.5" :message="form.errors.phone" />
                         </div>
 
-                        <div>
+                        <div v-if="startedWith !== 'google'">
                             <label
                                 for="password"
                                 class="block text-xs font-semibold text-gray-600"
@@ -631,7 +644,7 @@ const handleGoogleRegister = () => {
                             />
                         </div>
 
-                        <div>
+                        <div v-if="startedWith !== 'google'">
                             <label
                                 for="password_confirmation"
                                 class="block text-xs font-semibold text-gray-600"

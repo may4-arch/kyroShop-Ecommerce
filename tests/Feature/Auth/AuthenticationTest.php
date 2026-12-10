@@ -4,6 +4,7 @@ namespace Tests\Feature\Auth;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class AuthenticationTest extends TestCase
@@ -75,5 +76,32 @@ class AuthenticationTest extends TestCase
 
         $response->assertOk();
         $response->assertInertia(fn ($page) => $page->component('Beranda'));
+    }
+
+    public function test_existing_user_can_authenticate_with_google_oauth(): void
+    {
+        config()->set('services.google.client_id', 'google-client-id');
+        config()->set('services.google.client_secret', 'google-client-secret');
+
+        $user = User::factory()->create(['email' => 'googleuser@example.com']);
+
+        Http::fake([
+            'https://oauth2.googleapis.com/token' => Http::response(['access_token' => 'fake-token']),
+            'https://www.googleapis.com/oauth2/v3/userinfo' => Http::response([
+                'sub' => 'google-sub-123',
+                'name' => 'Google User',
+                'email' => 'googleuser@example.com',
+            ]),
+        ]);
+
+        $redirect = $this->get(route('auth.google.redirect', ['mode' => 'login']));
+        $redirect->assertRedirect();
+        $state = session('google_oauth_state');
+
+        $this->get(route('auth.google.callback', ['state' => $state, 'code' => 'auth-code']))
+            ->assertRedirect(route('beranda', absolute: false));
+
+        $this->assertAuthenticatedAs($user);
+        $this->assertSame('google-sub-123', $user->fresh()->google_id);
     }
 }

@@ -43,11 +43,18 @@ class RegisterRequest extends FormRequest
      */
     public function rules(): array
     {
+        $googleEmail = Str::lower((string) session('google_register.email', ''));
+        $isGoogle = filled(session('google_register.google_id'))
+            && $googleEmail !== ''
+            && $googleEmail === Str::lower((string) $this->input('email', ''));
+
         return [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'phone' => ['required', 'string', 'max:20', 'regex:/^[0-9+\-\s()]{8,20}$/', 'unique:'.User::class],
-            'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            'password' => $isGoogle
+                ? ['nullable', 'string']
+                : ['required', 'confirmed', Rules\Password::defaults()],
             'location_id' => ['required', 'integer', 'exists:locations,id'],
             'recipient_name' => ['required', 'string', 'max:100'],
             'address_phone' => ['required', 'string', 'max:20', 'regex:/^[0-9+\-\s()]{8,20}$/'],
